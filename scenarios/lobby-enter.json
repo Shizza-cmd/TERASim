@@ -1,0 +1,11 @@
+{
+  "name": "lobby-enter",
+  "steps": [
+    { "action": "ensure_arbiter" },
+    { "action": "launch_client", "timeout_s": 180 },
+    { "action": "wait_panel", "panel": "select_scene", "timeout_s": 180 },
+    { "action": "request_start_game" },
+    { "action": "wait_panel_gone", "panel": "select_scene", "timeout_s": 90 },
+    { "action": "sleep", "ms": 2000 }
+  ]
+}

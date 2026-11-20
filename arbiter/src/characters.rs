@@ -98,6 +98,10 @@ impl Roster {
             .unwrap_or_default()
     }
 
+    pub fn get(&self, account: &str, id: u32) -> Option<Character> {
+        self.list(account).into_iter().find(|character| character.id == id)
+    }
+
     pub fn allows(&self, account: &str) -> bool {
         self.list(account).len() < MAX_CHARACTERS
     }

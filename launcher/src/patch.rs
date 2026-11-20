@@ -34,8 +34,8 @@ use windows::Win32::System::ProcessStatus::{
     LIST_MODULES_ALL,
 };
 use windows::Win32::System::Threading::{
-    OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_OPERATION, PROCESS_VM_READ,
-    PROCESS_VM_WRITE,
+    CreateRemoteThread, GetExitCodeThread, OpenProcess, WaitForSingleObject, PROCESS_CREATE_THREAD,
+    PROCESS_QUERY_INFORMATION, PROCESS_VM_OPERATION, PROCESS_VM_READ, PROCESS_VM_WRITE,
 };
 
 const BUTTON_RVA: u64 = 0x1667CC0;
@@ -48,6 +48,7 @@ const LOBBY_PTR_OFF: u64 = 0x1E0;
 const ACTIVE_PANEL_OFF: u64 = 0x74;
 const SELECT_SCENE_OFF: u64 = 0x10;
 const RACE_SCENE_OFF: u64 = 0x18;
+const GAME_SCENE_OFF: u64 = 0x60;
 const TICK_PROLOGUE: [u8; 5] = [0x48, 0x89, 0x5C, 0x24, 0x10];
 
 /// Live patch state used by the smoke runner.
@@ -99,7 +100,11 @@ pub fn wait_for_new(name: &str, existing: &HashSet<u32>, timeout: Duration) -> R
 /// Wait until WinLicense has decrypted the image, then hook the create button
 /// and the lobby tick. The executable on disk is left untouched.
 pub fn arm(pid: u32) -> Result<Armed, String> {
-    let access = PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION;
+    let access = PROCESS_VM_READ
+        | PROCESS_VM_WRITE
+        | PROCESS_VM_OPERATION
+        | PROCESS_QUERY_INFORMATION
+        | PROCESS_CREATE_THREAD;
     let process = unsafe { OpenProcess(access, false, pid) }
         .map_err(|err| format!("OpenProcess {pid}: {err}"))?;
     let result = arm_process(process, pid);
@@ -205,12 +210,48 @@ impl Armed {
             std::thread::sleep(Duration::from_millis(100));
         }
     }
+
+    pub fn wait_panel_gone(&self, which: LobbyPanel, timeout: Duration) -> Result<(), String> {
+        let started = Instant::now();
+        loop {
+            if !self.panel_active(which)? {
+                return Ok(());
+            }
+            if started.elapsed() >= timeout {
+                return Err(format!("панель {which:?} всё ещё активна"));
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+
+    /// Build and send `C_SELECT_USER` through the client's own send function.
+    pub fn request_select_user(&self, id: u32) -> Result<(), String> {
+        with_process(self.pid, |process| {
+            let singleton = read_u64(process, self.base.wrapping_add(LOBBY_SINGLETON_RVA))?;
+            if singleton == 0 {
+                return Err("singleton лобби нулевой".into());
+            }
+            // Connection object used by the create-send path (notes: singleton+0x18).
+            let conn = read_u64(process, singleton.wrapping_add(0x18))?;
+            if conn == 0 {
+                return Err("сокет клиента ещё не готов".into());
+            }
+            let send = self.base.wrapping_add(SEND_RVA);
+            let mut packet = Vec::with_capacity(9);
+            packet.extend_from_slice(&9u16.to_le_bytes());
+            packet.extend_from_slice(&42040u16.to_le_bytes());
+            packet.extend_from_slice(&id.to_le_bytes());
+            packet.push(0);
+            send_packet(process, send, conn, &packet)
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
 pub enum LobbyPanel {
     SelectScene,
     RaceScene,
+    GameScene,
 }
 
 impl LobbyPanel {
@@ -218,17 +259,67 @@ impl LobbyPanel {
         match self {
             Self::SelectScene => SELECT_SCENE_OFF,
             Self::RaceScene => RACE_SCENE_OFF,
+            Self::GameScene => GAME_SCENE_OFF,
         }
     }
 }
 
 fn with_process<T>(pid: u32, body: impl FnOnce(windows::Win32::Foundation::HANDLE) -> Result<T, String>) -> Result<T, String> {
-    let access = PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION;
+    let access = PROCESS_VM_READ
+        | PROCESS_VM_WRITE
+        | PROCESS_VM_OPERATION
+        | PROCESS_QUERY_INFORMATION
+        | PROCESS_CREATE_THREAD;
     let process = unsafe { OpenProcess(access, false, pid) }
         .map_err(|err| format!("OpenProcess {pid}: {err}"))?;
     let result = body(process);
     let _ = unsafe { CloseHandle(process) };
     result
+}
+
+fn send_packet(
+    process: windows::Win32::Foundation::HANDLE,
+    send: u64,
+    conn: u64,
+    packet: &[u8],
+) -> Result<(), String> {
+    let cave = allocate_near(process, send, send, 0x1000)?;
+    let packet_at = cave.wrapping_add(0x100);
+    write_bytes(process, packet_at, packet)?;
+    // sub rsp,28h; mov rcx, conn; mov rdx, packet; mov rax, send; call rax; add rsp,28h; ret
+    let mut stub = vec![0x48, 0x83, 0xEC, 0x28];
+    stub.extend_from_slice(&[0x48, 0xB9]);
+    stub.extend_from_slice(&conn.to_le_bytes());
+    stub.extend_from_slice(&[0x48, 0xBA]);
+    stub.extend_from_slice(&packet_at.to_le_bytes());
+    stub.extend_from_slice(&[0x48, 0xB8]);
+    stub.extend_from_slice(&send.to_le_bytes());
+    stub.extend_from_slice(&[0xFF, 0xD0, 0x48, 0x83, 0xC4, 0x28, 0xC3]);
+    write_bytes(process, cave, &stub)?;
+    run_remote(process, cave)
+}
+
+fn run_remote(process: windows::Win32::Foundation::HANDLE, code: u64) -> Result<(), String> {
+    let thread = unsafe {
+        CreateRemoteThread(
+            process,
+            None,
+            0,
+            Some(std::mem::transmute::<u64, unsafe extern "system" fn(*mut c_void) -> u32>(code)),
+            None,
+            Default::default(),
+            None,
+        )
+    }
+    .map_err(|err| format!("CreateRemoteThread: {err}"))?;
+    let wait = unsafe { WaitForSingleObject(thread, 5000) };
+    let mut exit = 0u32;
+    let _ = unsafe { GetExitCodeThread(thread, &mut exit) };
+    let _ = unsafe { CloseHandle(thread) };
+    if wait.0 != 0 {
+        return Err(format!("удалённый вызов не завершился (wait={}, exit={exit})", wait.0));
+    }
+    Ok(())
 }
 
 fn call_target(bytes: &[u8], site: u64) -> Result<u64, String> {

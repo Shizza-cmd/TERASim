@@ -49,6 +49,12 @@ enum Step {
         #[serde(default = "default_timeout")]
         timeout_s: u64,
     },
+    RequestStartGame,
+    WaitPanelGone {
+        panel: PanelName,
+        #[serde(default = "default_timeout")]
+        timeout_s: u64,
+    },
     Sleep {
         ms: u64,
     },
@@ -59,6 +65,7 @@ enum Step {
 enum PanelName {
     SelectScene,
     RaceScene,
+    GameScene,
 }
 
 impl From<PanelName> for LobbyPanel {
@@ -66,6 +73,7 @@ impl From<PanelName> for LobbyPanel {
         match value {
             PanelName::SelectScene => LobbyPanel::SelectScene,
             PanelName::RaceScene => LobbyPanel::RaceScene,
+            PanelName::GameScene => LobbyPanel::GameScene,
         }
     }
 }
@@ -121,6 +129,8 @@ fn step_name(step: &Step) -> String {
         Step::WaitPanel { panel, .. } => format!("wait_panel:{panel:?}"),
         Step::RequestCreate => "request_create".into(),
         Step::WaitCreateConsumed { .. } => "wait_create_consumed".into(),
+        Step::RequestStartGame => "request_start_game".into(),
+        Step::WaitPanelGone { panel, .. } => format!("wait_panel_gone:{panel:?}"),
         Step::Sleep { ms } => format!("sleep:{ms}ms"),
     }
 }
@@ -157,6 +167,17 @@ fn run_step(config: &Config, state: &mut RunState, step: &Step) -> Result<(), St
                 }
                 thread::sleep(Duration::from_millis(50));
             }
+        }
+        Step::RequestStartGame => {
+            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            // Scaleform StartGame has no code xrefs on 115.02; send C_SELECT_USER ourselves.
+            armed.request_select_user(1)?;
+            println!("sent C_SELECT_USER id=1");
+            Ok(())
+        }
+        Step::WaitPanelGone { panel, timeout_s } => {
+            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            armed.wait_panel_gone((*panel).into(), Duration::from_secs(*timeout_s))
         }
         Step::Sleep { ms } => {
             thread::sleep(Duration::from_millis(*ms));

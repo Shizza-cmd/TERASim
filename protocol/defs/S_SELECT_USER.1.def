@@ -1,0 +1,2 @@
+# Handler 0xEB6F10 reads a single byte (same family as other bool replies).
+byte ok

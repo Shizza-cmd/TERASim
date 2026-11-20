@@ -9,10 +9,10 @@ use crate::crypt::Cipher;
 use crate::opcode::Opcodes;
 use crate::characters::{name_reply, NameStatus, NewCharacter, Roster};
 use crate::packets::{
-    self, contains_version, frame, next_frame, parse_create_user, parse_login, parse_username,
-    s_account_package_list, s_can_create_user, s_check_username, s_check_version, s_create_user,
-    s_get_user_list, s_load_client_account_setting, s_loading_screen, s_login_account_info,
-    s_login_arbiter, ticket_matches, UserListEntry, Take,
+    self, contains_version, frame, next_frame, parse_create_user, parse_login, parse_select_user,
+    parse_username, s_account_package_list, s_can_create_user, s_check_username, s_check_version,
+    s_create_user, s_get_user_list, s_load_client_account_setting, s_load_topo, s_loading_screen,
+    s_login_account_info, s_login_arbiter, s_select_user, ticket_matches, UserListEntry, Take,
 };
 use crate::tickets::Tickets;
 
@@ -219,6 +219,16 @@ fn dispatch(
         return Ok(());
     }
 
+    if account.is_some() && name == "C_SELECT_USER" {
+        select_character(stream, cipher, opcodes, characters, account.as_deref().unwrap(), packet)?;
+        return Ok(());
+    }
+
+    if account.is_some() && name == "C_LOAD_TOPO_FIN" {
+        println!("load topo fin");
+        return Ok(());
+    }
+
     if name.starts_with("UNKNOWN_") && account.is_some() && *naming {
         if let Some(checked) = lone_username(packet) {
             let status = name_reply(characters.check(&checked));
@@ -313,6 +323,55 @@ fn create_character(
                 reply_bool(stream, cipher, opcodes, "S_CREATE_USER", false)?;
             }
         }
+    }
+    Ok(())
+}
+
+fn select_character(
+    stream: &mut TcpStream,
+    cipher: &mut Cipher,
+    opcodes: &Opcodes,
+    characters: &Roster,
+    account: &str,
+    packet: &[u8],
+) -> Result<(), String> {
+    let Some(parsed) = parse_select_user(packet) else {
+        println!("select user rejected: short packet {}", hex(packet));
+        if let Some(opcode) = opcodes.code("S_SELECT_USER") {
+            send(stream, cipher, &s_select_user(opcode, false))?;
+        }
+        return Ok(());
+    };
+    println!(
+        "select user id={} unk={} payload={}",
+        parsed.id,
+        parsed.unk,
+        hex(&packet[4..])
+    );
+    let Some(character) = characters.get(account, parsed.id) else {
+        println!("select user unknown id {}", parsed.id);
+        if let Some(opcode) = opcodes.code("S_SELECT_USER") {
+            send(stream, cipher, &s_select_user(opcode, false))?;
+        }
+        return Ok(());
+    };
+    if let Some(opcode) = opcodes.code("S_SELECT_USER") {
+        send(stream, cipher, &s_select_user(opcode, true))?;
+    }
+    // Full S_LOGIN is not laid out yet. S_LOAD_TOPO alone lets the client leave
+    // the lobby and show the loading screen so smoke can assert progress.
+    if let Some(opcode) = opcodes.code("S_LOAD_TOPO") {
+        send(
+            stream,
+            cipher,
+            &s_load_topo(opcode, 7001, 0.0, 0.0, 0.0, false),
+        )?;
+        println!(
+            "selected {} id={} -> S_SELECT_USER + S_LOAD_TOPO",
+            character.name, character.id
+        );
+    } else {
+        println!("selected {} id={} -> S_SELECT_USER only", character.name, character.id);
     }
     Ok(())
 }

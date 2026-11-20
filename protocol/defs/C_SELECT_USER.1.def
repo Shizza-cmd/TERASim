@@ -1,0 +1,3 @@
+# Observed on 115.02: total frame 9 bytes (4 header + uint32 id + byte).
+uint32 id
+byte unk

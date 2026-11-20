@@ -99,6 +99,35 @@ pub fn s_create_user(opcode: u16, success: bool) -> Vec<u8> {
     frame(opcode, &[u8::from(success)])
 }
 
+pub fn s_select_user(opcode: u16, ok: bool) -> Vec<u8> {
+    frame(opcode, &[u8::from(ok)])
+}
+
+/// Minimal `S_LOAD_TOPO` for 115.02: zone + xyz + quick.
+pub fn s_load_topo(opcode: u16, zone: u32, x: f32, y: f32, z: f32, quick: bool) -> Vec<u8> {
+    let mut payload = Vec::with_capacity(17);
+    payload.extend_from_slice(&zone.to_le_bytes());
+    payload.extend_from_slice(&x.to_le_bytes());
+    payload.extend_from_slice(&y.to_le_bytes());
+    payload.extend_from_slice(&z.to_le_bytes());
+    payload.push(u8::from(quick));
+    frame(opcode, &payload)
+}
+
+pub fn parse_select_user(packet: &[u8]) -> Option<SelectUser> {
+    if packet.len() < 8 {
+        return None;
+    }
+    let id = u32::from_le_bytes([packet[4], packet[5], packet[6], packet[7]]);
+    let unk = packet.get(8).copied().unwrap_or(0);
+    Some(SelectUser { id, unk })
+}
+
+pub struct SelectUser {
+    pub id: u32,
+    pub unk: u8,
+}
+
 pub fn s_get_user_list(opcode: u16, entries: &[UserListEntry]) -> Vec<u8> {
     let mut payload = user_list_header();
     if entries.is_empty() {

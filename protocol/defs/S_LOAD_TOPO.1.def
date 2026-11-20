@@ -1,0 +1,6 @@
+# Minimal layout used by the arbiter stub until a full 115.02 capture exists.
+uint32 zone
+float x
+float y
+float z
+byte quick
