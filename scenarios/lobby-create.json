@@ -1,0 +1,11 @@
+{
+  "name": "lobby-create",
+  "steps": [
+    { "action": "ensure_arbiter" },
+    { "action": "launch_client", "timeout_s": 180 },
+    { "action": "wait_panel", "panel": "select_scene", "timeout_s": 180 },
+    { "action": "request_create" },
+    { "action": "wait_create_consumed", "timeout_s": 15 },
+    { "action": "wait_panel", "panel": "race_scene", "timeout_s": 30 }
+  ]
+}

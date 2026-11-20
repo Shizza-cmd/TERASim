@@ -14,7 +14,7 @@ BIN      := $(ROOT)/target/debug
 LAUNCHER := $(ROOT)/tera-launcher.exe
 STOP_CMD = powershell.exe -NoProfile -Command '$$exe = [IO.Path]::GetFullPath("$(BIN)/tera-arbiter.exe"); if (Test-Path "$(ROOT)/.arbiter.pid") { $$id = [IO.File]::ReadAllText("$(ROOT)/.arbiter.pid").Trim(); if ($$id) { Stop-Process -Id $$id -Force -ErrorAction SilentlyContinue }; Remove-Item "$(ROOT)/.arbiter.pid" -Force -ErrorAction SilentlyContinue }; Get-Process -ErrorAction SilentlyContinue | Where-Object { $$_.ProcessName -eq "tera-arbiter" -and $$_.Path -and ([IO.Path]::GetFullPath($$_.Path) -eq $$exe) } | Stop-Process -Force -ErrorAction SilentlyContinue; exit 0'
 
-.PHONY: help build release serve run stop arbiter launcher clean
+.PHONY: help build release serve run stop arbiter launcher smoke clean
 
 help:
 	@echo "make build      собрать workspace, tera-launcher.exe в корне"
@@ -22,6 +22,7 @@ help:
 	@echo "make launcher   собрать tera-launcher.exe в корень и запустить"
 	@echo "make serve      тот же сервер в фоне (лог: arbiter.log)"
 	@echo "make run        serve, затем launcher; по выходу — stop"
+	@echo "make smoke      live TERA scenario (default: scenarios/lobby-create.json)"
 	@echo "make stop       остановить tera-arbiter этого репозитория"
 	@echo "make release    release-сборка, tera-launcher.exe в корне"
 	@echo "make clean      cargo clean и tera-launcher.exe"
@@ -62,6 +63,14 @@ run: serve
 
 stop:
 	@$(STOP_CMD)
+
+# Live client scenario. Hidden EME.LauncherWnd + minimized game windows.
+# Override with: make smoke SCENARIO=scenarios/foo.json
+SCENARIO ?= scenarios/lobby-create.json
+smoke:
+	cargo build -p tera-launcher
+	cp -f "$(BIN)/tera-launcher.exe" "$(LAUNCHER)"
+	"$(LAUNCHER)" --smoke "$(ROOT)/$(SCENARIO)"
 
 clean:
 	cargo clean

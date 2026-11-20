@@ -43,7 +43,20 @@ const TICK_RVA: u64 = 0x18B1740;
 const CREATE_SEND_RVA: u64 = 0x1679B89;
 const SEND_RVA: u64 = 0x142E750;
 const RETURN_RVA: u64 = 0x1673BE0;
+const LOBBY_SINGLETON_RVA: u64 = 0x3122040;
+const LOBBY_PTR_OFF: u64 = 0x1E0;
+const ACTIVE_PANEL_OFF: u64 = 0x74;
+const SELECT_SCENE_OFF: u64 = 0x10;
+const RACE_SCENE_OFF: u64 = 0x18;
 const TICK_PROLOGUE: [u8; 5] = [0x48, 0x89, 0x5C, 0x24, 0x10];
+
+/// Live patch state used by the smoke runner.
+pub struct Armed {
+    pub pid: u32,
+    pub base: u64,
+    /// Cave byte set by the create-button stub; the lobby tick queues RaceScene.
+    pub flag: u64,
+}
 
 pub fn pids(name: &str) -> HashSet<u32> {
     let mut found = HashSet::new();
@@ -85,7 +98,7 @@ pub fn wait_for_new(name: &str, existing: &HashSet<u32>, timeout: Duration) -> R
 
 /// Wait until WinLicense has decrypted the image, then hook the create button
 /// and the lobby tick. The executable on disk is left untouched.
-pub fn arm(pid: u32) -> Result<(), String> {
+pub fn arm(pid: u32) -> Result<Armed, String> {
     let access = PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION;
     let process = unsafe { OpenProcess(access, false, pid) }
         .map_err(|err| format!("OpenProcess {pid}: {err}"))?;
@@ -94,7 +107,7 @@ pub fn arm(pid: u32) -> Result<(), String> {
     result
 }
 
-fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<(), String> {
+fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<Armed, String> {
     let module = wait_module(process, pid)?;
     let tick = module.base.wrapping_add(TICK_RVA);
     let button = module.base.wrapping_add(BUTTON_RVA);
@@ -106,7 +119,7 @@ fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
     let button_done = button_head.first() == Some(&0xE9);
     let create_done = create_head.first() == Some(&0xE9);
     if tick_done && button_done && create_done {
-        return Ok(());
+        return Err("клиент уже пропатчен без адреса флага, перезапустите TERA.exe".into());
     }
     if tick_done || button_done || create_done {
         return Err("патч оборвался на предыдущем запуске, перезапустите клиент".into());
@@ -145,7 +158,77 @@ fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
     jump(process, tick, &TICK_PROLOGUE, tick_code)?;
     jump(process, button, &button_head[..stolen], button_code)?;
     jump(process, create, &create_head, create_code)?;
-    Ok(())
+    Ok(Armed {
+        pid,
+        base: module.base,
+        flag: cave,
+    })
+}
+
+impl Armed {
+    pub fn request_create(&self) -> Result<(), String> {
+        with_process(self.pid, |process| write_bytes(process, self.flag, &[1]))
+    }
+
+    pub fn create_pending(&self) -> Result<bool, String> {
+        with_process(self.pid, |process| {
+            let bytes = read_exact(process, self.flag, 1)?;
+            Ok(bytes[0] == 1)
+        })
+    }
+
+    pub fn panel_active(&self, which: LobbyPanel) -> Result<bool, String> {
+        with_process(self.pid, |process| {
+            let singleton = read_u64(process, self.base.wrapping_add(LOBBY_SINGLETON_RVA))?;
+            if singleton == 0 {
+                return Ok(false);
+            }
+            let lobby = read_u64(process, singleton.wrapping_add(LOBBY_PTR_OFF))?;
+            if lobby == 0 {
+                return Ok(false);
+            }
+            let active = read_u64(process, lobby.wrapping_add(ACTIVE_PANEL_OFF))?;
+            let panel = read_u64(process, lobby.wrapping_add(which.offset()))?;
+            Ok(active != 0 && active == panel)
+        })
+    }
+
+    pub fn wait_panel(&self, which: LobbyPanel, timeout: Duration) -> Result<(), String> {
+        let started = Instant::now();
+        loop {
+            if self.panel_active(which)? {
+                return Ok(());
+            }
+            if started.elapsed() >= timeout {
+                return Err(format!("панель {which:?} не стала активной"));
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum LobbyPanel {
+    SelectScene,
+    RaceScene,
+}
+
+impl LobbyPanel {
+    fn offset(self) -> u64 {
+        match self {
+            Self::SelectScene => SELECT_SCENE_OFF,
+            Self::RaceScene => RACE_SCENE_OFF,
+        }
+    }
+}
+
+fn with_process<T>(pid: u32, body: impl FnOnce(windows::Win32::Foundation::HANDLE) -> Result<T, String>) -> Result<T, String> {
+    let access = PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION;
+    let process = unsafe { OpenProcess(access, false, pid) }
+        .map_err(|err| format!("OpenProcess {pid}: {err}"))?;
+    let result = body(process);
+    let _ = unsafe { CloseHandle(process) };
+    result
 }
 
 fn call_target(bytes: &[u8], site: u64) -> Result<u64, String> {

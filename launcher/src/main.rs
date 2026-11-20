@@ -1,7 +1,9 @@
+mod desktop;
 mod display;
 mod log_decrypt;
 mod patch;
 mod protocol;
+mod smoke;
 
 use std::fs;
 use std::io::{Read, Write};
@@ -9,9 +11,10 @@ use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::exit;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
+use std::sync::mpsc;
 use std::sync::{Mutex, OnceLock};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Deserialize;
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, WPARAM};
@@ -23,10 +26,10 @@ use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, GetWindowTextW, MessageBoxW,
     PostMessageW, PostQuitMessage, RegisterClassExW, SendMessageW, SetWindowTextW, ShowWindow,
-    TranslateMessage, CW_USEDEFAULT, ES_AUTOHSCROLL, HMENU, MB_ICONERROR, MB_OK, MSG, SW_SHOW,
-    WINDOW_EX_STYLE, WINDOW_STYLE, WM_COMMAND, WM_COPYDATA, WM_DESTROY, WM_USER, WNDCLASSEXW,
-    WS_BORDER, WS_CAPTION, WS_CHILD, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP,
-    WS_VISIBLE,
+    TranslateMessage, CW_USEDEFAULT, ES_AUTOHSCROLL, HMENU, MB_ICONERROR, MB_OK, MSG, SW_HIDE,
+    SW_SHOW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_COMMAND, WM_COPYDATA, WM_DESTROY, WM_USER,
+    WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
+    WS_TABSTOP, WS_VISIBLE,
 };
 use windows::core::{PCWSTR, PWSTR};
 
@@ -56,7 +59,7 @@ struct PendingReply {
 static REPLIES: Mutex<Vec<PendingReply>> = Mutex::new(Vec::new());
 
 #[derive(Debug, Deserialize, Clone)]
-struct Config {
+pub struct Config {
     client_root: PathBuf,
     #[serde(default)]
     client_exe: PathBuf,
@@ -111,25 +114,42 @@ fn default_screen_mode() -> String {
 fn main() {
     let config = match load_config() {
         Ok(config) => config,
-        Err(err) => fail(&format!("config: {err}")),
+        Err(err) => fail(&format!("config: {err}"), true),
     };
 
+    let mut args = std::env::args().skip(1);
+    if let Some(flag) = args.next() {
+        if flag == "--smoke" {
+            let path = args
+                .next()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("scenarios/lobby-create.json"));
+            if let Err(err) = smoke::run(&config, &path) {
+                fail(&format!("smoke: {err}"), false);
+            }
+            return;
+        }
+        fail(&format!("unknown argument {flag}"), false);
+    }
+
     if let Err(err) = run_window(&config) {
-        fail(&format!("launcher: {err}"));
+        fail(&format!("launcher: {err}"), true);
     }
 }
 
-fn fail(message: &str) -> ! {
+fn fail(message: &str, dialog: bool) -> ! {
     eprintln!("{message}");
-    let text = wide(message);
-    let title = wide("TERASim");
-    unsafe {
-        let _ = MessageBoxW(
-            None,
-            PCWSTR(text.as_ptr()),
-            PCWSTR(title.as_ptr()),
-            MB_OK | MB_ICONERROR,
-        );
+    if dialog {
+        let text = wide(message);
+        let title = wide("TERASim");
+        unsafe {
+            let _ = MessageBoxW(
+                None,
+                PCWSTR(text.as_ptr()),
+                PCWSTR(title.as_ptr()),
+                MB_OK | MB_ICONERROR,
+            );
+        }
     }
     exit(1);
 }
@@ -169,7 +189,7 @@ fn config_candidates(start: &Path) -> Vec<PathBuf> {
     found
 }
 
-fn server_list_xml(config: &Config) -> String {
+pub(crate) fn server_list_xml(config: &Config) -> String {
     format!(
         r#"<?xml version="1.0" encoding="utf-8"?>
 <serverlist>
@@ -202,7 +222,7 @@ fn xml_escape(value: &str) -> String {
         .replace('"', "&quot;")
 }
 
-fn fetch_ticket(base: &str, account: &str) -> Result<String, String> {
+pub(crate) fn fetch_ticket(base: &str, account: &str) -> Result<String, String> {
     let host = base
         .trim_start_matches("http://")
         .trim_end_matches('/')
@@ -274,6 +294,46 @@ fn serve_http(port: u16, xml: &str) -> std::io::Result<()> {
 }
 
 fn run_window(config: &Config) -> Result<(), String> {
+    let _ = CONFIG.set(config.clone());
+    let hwnd = create_host_window(config, true)?;
+    println!("window {CLASS_NAME} hwnd={hwnd:?}");
+    message_loop()
+}
+
+/// Hidden `EME.LauncherWnd` for smoke: Tl.exe talks to it over WM_COPYDATA.
+pub(crate) fn start_host_window(config: &Config) -> Result<(), String> {
+    if MAIN_HWND.load(Ordering::Relaxed) != 0 {
+        return Ok(());
+    }
+    let _ = CONFIG.set(config.clone());
+    let (tx, rx) = mpsc::channel();
+    let config = config.clone();
+    thread::spawn(move || {
+        match create_host_window(&config, false) {
+            Ok(hwnd) => {
+                let _ = tx.send(Ok(hwnd.0 as isize));
+                let _ = message_loop();
+            }
+            Err(err) => {
+                let _ = tx.send(Err(err));
+            }
+        }
+    });
+    let hwnd = rx
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|_| "хост-окно лаунчера не ответило".to_string())??;
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while MAIN_HWND.load(Ordering::Relaxed) == 0 {
+        if Instant::now() >= deadline {
+            return Err("MAIN_HWND не установлен".into());
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+    println!("host window {CLASS_NAME} hwnd={hwnd:#x}");
+    Ok(())
+}
+
+fn create_host_window(config: &Config, visible: bool) -> Result<HWND, String> {
     let class_name = wide(CLASS_NAME);
     let instance = unsafe { GetModuleHandleW(None) }.map_err(|err| err.to_string())?;
 
@@ -287,10 +347,12 @@ fn run_window(config: &Config) -> Result<(), String> {
 
     let atom = unsafe { RegisterClassExW(&class) };
     if atom == 0 {
-        return Err(format!(
-            "RegisterClassExW: {}",
-            windows::core::Error::from_win32()
-        ));
+        // ERROR_CLASS_ALREADY_EXISTS (1410) is fine when smoke retries in-process.
+        let err = windows::core::Error::from_win32();
+        let raw = err.code().0 as u32;
+        if raw != 1410 && raw != 0x80070582 {
+            return Err(format!("RegisterClassExW: {err}"));
+        }
     }
 
     let title = wide("TERASim");
@@ -346,10 +408,13 @@ fn run_window(config: &Config) -> Result<(), String> {
     PATH_HWND.store(path_box.0 as isize, Ordering::Relaxed);
     LAUNCH_HWND.store(launch.0 as isize, Ordering::Relaxed);
     STATUS_HWND.store(status.0 as isize, Ordering::Relaxed);
-    let _ = CONFIG.set(config.clone());
-    println!("window {CLASS_NAME} hwnd={hwnd:?}");
-    unsafe { let _ = ShowWindow(hwnd, SW_SHOW); };
+    unsafe {
+        let _ = ShowWindow(hwnd, if visible { SW_SHOW } else { SW_HIDE });
+    };
+    Ok(hwnd)
+}
 
+fn message_loop() -> Result<(), String> {
     let mut msg = MSG::default();
     loop {
         let got = unsafe { GetMessageW(&mut msg, None, 0, 0) };
@@ -409,7 +474,7 @@ fn initial_exe(config: &Config) -> PathBuf {
     }
 }
 
-fn client_root_from_exe(exe: &Path) -> PathBuf {
+pub(crate) fn client_root_from_exe(exe: &Path) -> PathBuf {
     let mut current = exe.parent();
     while let Some(dir) = current {
         if dir.join("Client").join("S1Game").is_dir() {
@@ -468,13 +533,13 @@ fn launch(config: &Config, config_path: &Path, exe: &Path) -> Result<(), String>
     set_status("Жду распаковку TERA.exe");
     let game = patch::wait_for_new("TERA.exe", &before, Duration::from_secs(120))?;
     set_status("Ставлю патч");
-    patch::arm(game)?;
+    let armed = patch::arm(game)?;
     set_status("Патч установлен. «Новый персонаж» откроет выбор расы.");
-    println!("patched TERA.exe pid {game}");
+    println!("patched TERA.exe pid {} flag {:x}", armed.pid, armed.flag);
     Ok(())
 }
 
-fn ensure_session(config: &Config, root: &Path) -> Result<(), String> {
+pub(crate) fn ensure_session(config: &Config, root: &Path) -> Result<(), String> {
     if SESSION.get().is_some() {
         return Ok(());
     }
@@ -507,7 +572,7 @@ fn remember_exe(path: &Path, exe: &Path) -> Result<(), String> {
     fs::write(path, pretty + "\n").map_err(|err| err.to_string())
 }
 
-fn start_process(exe: &Path) -> Result<u32, String> {
+pub(crate) fn start_process(exe: &Path) -> Result<u32, String> {
     let cwd = exe.parent().ok_or("у файла клиента нет папки")?;
     let mut application = wide(exe.to_str().ok_or("путь клиента не unicode")?);
     let mut directory = wide(cwd.to_str().ok_or("путь клиента не unicode")?);
