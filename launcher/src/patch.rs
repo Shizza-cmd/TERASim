@@ -4,6 +4,10 @@
 //! The lobby tick (`0x18B1740`) is what copies a queued panel into `lobby+0x74`.
 //! After the button runs, the tick queues `RaceScene` (`lobby+0x18`) once, and
 //! only while the character list is the active panel.
+//!
+//! Complete sends `C_CREATE_USER` from `0x1679B89` and leaves `[panel+10h]` at 2,
+//! which makes the list return (`0x1673BE0`) bail out. The callback clears that
+//! flag and runs the return. Doing it from the lobby tick deadlocks the tick.
 
 use std::collections::HashSet;
 use std::ffi::c_void;
@@ -36,6 +40,9 @@ use windows::Win32::System::Threading::{
 
 const BUTTON_RVA: u64 = 0x1667CC0;
 const TICK_RVA: u64 = 0x18B1740;
+const CREATE_SEND_RVA: u64 = 0x1679B89;
+const SEND_RVA: u64 = 0x142E750;
+const RETURN_RVA: u64 = 0x1673BE0;
 const TICK_PROLOGUE: [u8; 5] = [0x48, 0x89, 0x5C, 0x24, 0x10];
 
 pub fn pids(name: &str) -> HashSet<u32> {
@@ -91,14 +98,17 @@ fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
     let module = wait_module(process, pid)?;
     let tick = module.base.wrapping_add(TICK_RVA);
     let button = module.base.wrapping_add(BUTTON_RVA);
+    let create = module.base.wrapping_add(CREATE_SEND_RVA);
     let tick_bytes = wait_unpacked(process, tick)?;
     let button_head = read_exact(process, button, 32)?;
+    let create_head = read_exact(process, create, 5)?;
     let tick_done = tick_bytes.first() == Some(&0xE9);
     let button_done = button_head.first() == Some(&0xE9);
-    if tick_done && button_done {
+    let create_done = create_head.first() == Some(&0xE9);
+    if tick_done && button_done && create_done {
         return Ok(());
     }
-    if tick_done || button_done {
+    if tick_done || button_done || create_done {
         return Err("патч оборвался на предыдущем запуске, перезапустите клиент".into());
     }
     if tick_bytes.as_slice() != TICK_PROLOGUE {
@@ -107,19 +117,43 @@ fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
             tick_bytes
         ));
     }
+    let send = call_target(&create_head, create)?;
+    if send != module.base.wrapping_add(SEND_RVA) {
+        return Err(format!("отправка создания ведёт на {send:x}"));
+    }
     let (prologue, stolen) = take_prologue(&button_head, button)?;
 
     let cave = allocate_near(process, module.end, tick, 0x1000)?;
     let button_code = cave.wrapping_add(0x100);
     let tick_code = cave.wrapping_add(0x200);
+    let create_code = cave.wrapping_add(0x400);
     let button_stub = button_stub(button_code, cave, button, &prologue, stolen)?;
     let tick_stub = tick_stub(tick_code, cave, tick)?;
+    if tick_stub.len() > 0x200 {
+        return Err(format!("код тика {} байт, пещера кончилась", tick_stub.len()));
+    }
+    let create_stub = create_stub(
+        create_code,
+        create,
+        send,
+        module.base.wrapping_add(RETURN_RVA),
+    )?;
 
     write_bytes(process, button_code, &button_stub)?;
     write_bytes(process, tick_code, &tick_stub)?;
+    write_bytes(process, create_code, &create_stub)?;
     jump(process, tick, &TICK_PROLOGUE, tick_code)?;
     jump(process, button, &button_head[..stolen], button_code)?;
+    jump(process, create, &create_head, create_code)?;
     Ok(())
+}
+
+fn call_target(bytes: &[u8], site: u64) -> Result<u64, String> {
+    if bytes.first() != Some(&0xE8) || bytes.len() < 5 {
+        return Err(format!("по {site:x} ожидался call, {:02x?}", bytes));
+    }
+    let disp = i32::from_le_bytes(bytes[1..5].try_into().unwrap());
+    Ok(site.wrapping_add(5).wrapping_add(disp as u64))
 }
 
 struct Module {
@@ -385,6 +419,20 @@ fn tick_stub(code: u64, flag: u64, site: u64) -> Result<Vec<u8>, String> {
     Ok(stub)
 }
 
+fn create_stub(code: u64, site: u64, send: u64, return_to_list: u64) -> Result<Vec<u8>, String> {
+    let mut stub = vec![0xE8, 0, 0, 0, 0];
+    stub[1..5].copy_from_slice(&rel32(send, code.wrapping_add(5))?.to_le_bytes());
+    stub.extend_from_slice(&[
+        0x41, 0xC7, 0x46, 0x10, 0x00, 0x00, 0x00, 0x00, 0x4C, 0x89, 0xF1, 0x31, 0xD2, 0xE8,
+    ]);
+    let call_next = code.wrapping_add(stub.len() as u64 + 4);
+    stub.extend_from_slice(&rel32(return_to_list, call_next)?.to_le_bytes());
+    stub.push(0xE9);
+    let next = code.wrapping_add(stub.len() as u64 + 4);
+    stub.extend_from_slice(&rel32(site.wrapping_add(5), next)?.to_le_bytes());
+    Ok(stub)
+}
+
 fn rel32(target: u64, next: u64) -> Result<i32, String> {
     let disp = target as i128 - next as i128;
     i32::try_from(disp).map_err(|_| "прыжок не влезает в rel32".into())
@@ -621,6 +669,31 @@ mod tests {
         }
         assert_eq!(call_target, Some(ip + 9 + 0x224207));
         assert_eq!(back, Some(ip + stolen as u64));
+    }
+
+    #[test]
+    fn return_stub_fits_in_the_cave() {
+        let code = 0x1_0000_0000;
+        let flag = code;
+        let site = code + 0x18B1740;
+        let tick = tick_stub(code + 0x200, flag, site).unwrap();
+        assert!(tick.len() <= 0x200, "tick stub {}", tick.len());
+        let create_at = code + 0x400;
+        let create = create_stub(create_at, code + CREATE_SEND_RVA, code + SEND_RVA, code + RETURN_RVA).unwrap();
+        assert!(create.len() < 0x40, "create stub {}", create.len());
+        let mut decoder = Decoder::with_ip(64, &create, create_at, DecoderOptions::NONE);
+        let send = decoder.decode();
+        assert_eq!(send.near_branch_target(), code + SEND_RVA);
+        let clear = decoder.decode();
+        assert_eq!(clear.memory_displacement64(), 0x10);
+        let mut back = None;
+        while decoder.can_decode() {
+            let insn = decoder.decode();
+            if insn.flow_control() == FlowControl::Call {
+                back = Some(insn.near_branch_target());
+            }
+        }
+        assert_eq!(back, Some(code + RETURN_RVA));
     }
 
     #[test]

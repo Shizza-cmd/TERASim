@@ -47,6 +47,15 @@ pub enum NameStatus {
     Invalid = 2,
 }
 
+/// Byte for `S_CHECK_USERNAME` on client 115.02.
+/// Zero invokes `OnGame_CreateCharacter_NameError`. Any other byte accepts the name.
+pub fn name_reply(status: NameStatus) -> u8 {
+    match status {
+        NameStatus::Free => 1,
+        NameStatus::Taken | NameStatus::Invalid => 0,
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreateError {
     Invalid,
@@ -156,8 +165,11 @@ impl Character {
     }
 }
 
+/// List record uses the same values as `C_CREATE_USER`: 0 male, 1 female.
+/// The select screen looks the body up by this number. 2 has no body and the
+/// loading screen waits until the client gives up.
 pub fn lobby_gender(gender: i32) -> i32 {
-    if gender == 0 { 2 } else { 1 }
+    gender
 }
 
 fn valid_draft(draft: &NewCharacter) -> bool {
@@ -320,6 +332,13 @@ mod tests {
     }
 
     #[test]
+    fn name_reply_matches_the_client() {
+        assert_eq!(name_reply(NameStatus::Free), 1);
+        assert_eq!(name_reply(NameStatus::Taken), 0);
+        assert_eq!(name_reply(NameStatus::Invalid), 0);
+    }
+
+    #[test]
     fn create_stores_and_reloads() {
         let path = std::env::temp_dir().join(format!("terasim-characters-reload-{}.json", std::process::id()));
         let _ = fs::remove_file(&path);
@@ -336,7 +355,7 @@ mod tests {
         let list = loaded.list("dev");
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].name, "Aria");
-        assert_eq!(list[0].list_entry(1).lobby_gender, 2);
+        assert_eq!(list[0].list_entry(1).lobby_gender, 0);
         assert_eq!(loaded.list("other")[0].list_entry(1).lobby_gender, 1);
     }
 

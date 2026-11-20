@@ -1,2 +1,2 @@
-# 0 free, 1 taken, 2 invalid
+# 115.02: 0 shows OnGame_CreateCharacter_NameError. Any other byte accepts the name.
 byte result

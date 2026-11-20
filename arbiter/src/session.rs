@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use crate::crypt::Cipher;
 use crate::opcode::Opcodes;
-use crate::characters::{NameStatus, NewCharacter, Roster};
+use crate::characters::{name_reply, NameStatus, NewCharacter, Roster};
 use crate::packets::{
     self, contains_version, frame, next_frame, parse_create_user, parse_login, parse_username,
     s_account_package_list, s_can_create_user, s_check_username, s_check_version, s_create_user,
@@ -206,8 +206,8 @@ fn dispatch(
 
     if account.is_some() && name == "C_CHECK_USERNAME" {
         let status = match parse_username(packet) {
-            Some(checked) => characters.check(&checked) as u8,
-            None => 2,
+            Some(checked) => name_reply(characters.check(&checked)),
+            None => 0,
         };
         reply_byte(stream, cipher, opcodes, "S_CHECK_USERNAME", status)?;
         println!("check name -> {status}");
@@ -221,7 +221,7 @@ fn dispatch(
 
     if name.starts_with("UNKNOWN_") && account.is_some() && *naming {
         if let Some(checked) = lone_username(packet) {
-            let status = characters.check(&checked) as u8;
+            let status = name_reply(characters.check(&checked));
             reply_byte(stream, cipher, opcodes, "S_CHECK_USERNAME", status)?;
             println!("learned C_CHECK_USERNAME {opcode} -> {status}");
             return Ok(());
@@ -302,12 +302,16 @@ fn create_character(
                 "created {} id={} race={} class={} gender={}",
                 character.name, character.id, character.race, character.class_id, character.gender
             );
-            reply_bool(stream, cipher, opcodes, "S_CREATE_USER", true)?;
-            send_characters(stream, cipher, opcodes, characters, account)?;
+            if opcodes.code("S_CREATE_USER").is_some() {
+                reply_bool(stream, cipher, opcodes, "S_CREATE_USER", true)?;
+            }
+            println!("saved {}, waiting for the character list", character.name);
         }
         Err(reason) => {
             println!("create user rejected: {reason:?}");
-            reply_bool(stream, cipher, opcodes, "S_CREATE_USER", false)?;
+            if opcodes.code("S_CREATE_USER").is_some() {
+                reply_bool(stream, cipher, opcodes, "S_CREATE_USER", false)?;
+            }
         }
     }
     Ok(())

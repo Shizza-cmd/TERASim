@@ -12,7 +12,7 @@ int32 deleteCharacterExpireHour2
 # Each element begins with uint16 here and uint16 next (next is 0 on the last).
 # here of the first element equals the characters offset. Offsets are from
 # the start of the packet. The fixed record after the refs is 456 bytes:
-# id, lobby gender (1 female, 2 male), race, class, level, then appearance
+# id, gender (0 male, 1 female), race, class, level, then appearance
 # at byte 117 of that record, isNewCharacter at 409, position at 427.
 array characters
 - ref customStrings
