@@ -338,10 +338,10 @@ mod tests {
         let roster = roster();
         assert_eq!(roster.check(""), NameStatus::Invalid);
         assert_eq!(roster.check("a b"), NameStatus::Invalid);
-        assert_eq!(roster.check("Имя17символовлишнее"), NameStatus::Invalid);
-        assert_eq!(roster.check("Мира"), NameStatus::Free);
-        roster.create("dev", draft("Мира")).unwrap();
-        assert_eq!(roster.check("мира"), NameStatus::Taken);
+        assert_eq!(roster.check("NameSeventeenLong"), NameStatus::Invalid);
+        assert_eq!(roster.check("Mira"), NameStatus::Free);
+        roster.create("dev", draft("Mira")).unwrap();
+        assert_eq!(roster.check("mira"), NameStatus::Taken);
     }
 
     #[test]

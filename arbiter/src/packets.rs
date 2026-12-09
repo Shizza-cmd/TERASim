@@ -181,10 +181,8 @@ pub fn s_skill_list(opcode: u16, skills: &[u64]) -> Vec<u8> {
     frame(opcode, &payload)
 }
 
-/// `C_START_SKILL` as the 115.02 client writes it. 58 bytes: an action id,
-/// a checksum, the skill key, facing, two positions, three flags, the target,
-/// and one trailing flag. `template_id` is filled by the session from the
-/// character, because the packet does not carry it.
+/// Shared swing fields for both `C_START_SKILL` and `C_START_INSTANCE_SKILL`.
+/// Session fills `template_id` from the character; neither client packet carries it.
 pub struct StartSkill {
     pub id: u32,
     pub template_id: i32,
@@ -200,6 +198,8 @@ pub struct StartSkill {
     pub target: u64,
 }
 
+/// `C_START_SKILL` as the 115.02 client writes it. 58 bytes: action id,
+/// checksum, skill key, facing, two positions, three flags, target, trailing flag.
 pub fn parse_start_skill(packet: &[u8]) -> Option<StartSkill> {
     if packet.len() < 0x3a {
         return None;
@@ -281,6 +281,69 @@ pub fn s_action_end(opcode: u16, game_id: u64, skill: &StartSkill) -> Vec<u8> {
     write_i32(&mut payload, 0x16, skill.template_id);
     write_u64(&mut payload, 0x1a, skill.skill);
     write_u32(&mut payload, 0x26, skill.id);
+    frame(opcode, &payload)
+}
+
+/// `C_PLAYER_LOCATION` as the 115.02 client builds it (RVA `0xeeb4a7`,
+/// length `0x2B`). Scratch fills at image `+0x31BEF90` write xyz, facing,
+/// look, destination, type, speed, a flag, and a trailing dword.
+pub struct PlayerLocation {
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub w: i16,
+    pub look: i16,
+    pub dest_x: f32,
+    pub dest_y: f32,
+    pub dest_z: f32,
+    pub kind: u32,
+    pub speed: u16,
+    pub flag: u8,
+    pub time: u32,
+}
+
+/// Full packet is 43 bytes. Payload starts at `+4`.
+pub fn parse_player_location(packet: &[u8]) -> Option<PlayerLocation> {
+    if packet.len() < 0x2b {
+        return None;
+    }
+    Some(PlayerLocation {
+        x: f32::from_le_bytes(packet[0x04..0x08].try_into().ok()?),
+        y: f32::from_le_bytes(packet[0x08..0x0c].try_into().ok()?),
+        z: f32::from_le_bytes(packet[0x0c..0x10].try_into().ok()?),
+        w: i16::from_le_bytes(packet[0x10..0x12].try_into().ok()?),
+        look: i16::from_le_bytes(packet[0x12..0x14].try_into().ok()?),
+        dest_x: f32::from_le_bytes(packet[0x14..0x18].try_into().ok()?),
+        dest_y: f32::from_le_bytes(packet[0x18..0x1c].try_into().ok()?),
+        dest_z: f32::from_le_bytes(packet[0x1c..0x20].try_into().ok()?),
+        kind: u32::from_le_bytes(packet[0x20..0x24].try_into().ok()?),
+        speed: u16::from_le_bytes(packet[0x24..0x26].try_into().ok()?),
+        flag: packet[0x26],
+        time: u32::from_le_bytes(packet[0x27..0x2b].try_into().ok()?),
+    })
+}
+
+/// `S_USER_LOCATION` for 115.02. Handler RVA `0xe94550` reads game id at `+4`,
+/// xyz at `+0x0C`, facing words at `+0x18`/`+0x1A`/`+0x1C`, destination at
+/// `+0x1E`, type at `+0x2A`, and a flag at `+0x2E`. Client builder length is
+/// `0x31` (RVA `0xef7f5c`). Kept for tests and future peer broadcast; the local
+/// session does not echo this (see `session` location handling).
+#[allow(dead_code)]
+pub fn s_user_location(opcode: u16, game_id: u64, loc: &PlayerLocation) -> Vec<u8> {
+    let mut payload = vec![0u8; 0x2d];
+    write_u64(&mut payload, 0x00, game_id);
+    write_f32(&mut payload, 0x08, loc.x);
+    write_f32(&mut payload, 0x0c, loc.y);
+    write_f32(&mut payload, 0x10, loc.z);
+    write_u16(&mut payload, 0x14, loc.w as u16);
+    write_u16(&mut payload, 0x16, loc.look as u16);
+    write_u16(&mut payload, 0x18, loc.speed);
+    write_f32(&mut payload, 0x1a, loc.dest_x);
+    write_f32(&mut payload, 0x1e, loc.dest_y);
+    write_f32(&mut payload, 0x22, loc.dest_z);
+    write_u32(&mut payload, 0x26, loc.kind);
+    payload[0x2a] = loc.flag;
+    // Trailing word kept zero; client builder writes it after the flag.
     frame(opcode, &payload)
 }
 
@@ -725,7 +788,7 @@ mod tests {
     fn user_list_links_characters_and_echoes_appearance() {
         let packet = s_get_user_list(
             39197,
-            &[sample_entry("Мира", 1, 1), sample_entry("Арн", 2, 2)],
+            &[sample_entry("Mira", 1, 1), sample_entry("Arn", 2, 2)],
         );
         let count = u16::from_le_bytes([packet[4], packet[5]]);
         let offset = u16::from_le_bytes([packet[6], packet[7]]) as usize;
@@ -735,7 +798,7 @@ mod tests {
         assert_eq!(here, offset);
         assert_ne!(next, 0);
         let name_at = u16::from_le_bytes([packet[offset + 8], packet[offset + 9]]) as usize;
-        assert_eq!(&packet[name_at..name_at + 2], &('М' as u16).to_le_bytes());
+        assert_eq!(&packet[name_at..name_at + 2], &('M' as u16).to_le_bytes());
         let fixed = offset + 20;
         assert_eq!(&packet[fixed + 4..fixed + 8], &1i32.to_le_bytes());
         assert_eq!(&packet[fixed + 117..fixed + 125], &[1, 2, 3, 4, 5, 6, 7, 8]);
@@ -753,7 +816,7 @@ mod tests {
 
     #[test]
     fn create_user_reads_the_fixed_header_then_blobs() {
-        let name = utf16_z("Мира");
+        let name = utf16_z("Mira");
         let details = [4u8, 5, 6];
         let shape = [7u8, 8];
         let mut payload = vec![0u8; 36];
@@ -775,7 +838,7 @@ mod tests {
         payload[31..35].copy_from_slice(&11u32.to_le_bytes());
         payload[35] = 1;
         let parsed = parse_create_user(&frame(1, &payload)).unwrap();
-        assert_eq!(parsed.name, "Мира");
+        assert_eq!(parsed.name, "Mira");
         assert_eq!(parsed.gender, 1);
         assert_eq!(parsed.race, 4);
         assert_eq!(parsed.class_id, 5);
@@ -795,12 +858,12 @@ mod tests {
 
     #[test]
     fn username_reads_one_string() {
-        let name = utf16_z("Мира");
+        let name = utf16_z("Mira");
         let mut payload = vec![0u8; 2];
         let at = (4 + payload.len()) as u16;
         payload[0..2].copy_from_slice(&at.to_le_bytes());
         payload.extend_from_slice(&name);
-        assert_eq!(parse_username(&frame(1, &payload)).as_deref(), Some("Мира"));
+        assert_eq!(parse_username(&frame(1, &payload)).as_deref(), Some("Mira"));
         assert!(parse_username(&frame(1, &[0, 0])).is_none());
     }
 
@@ -965,5 +1028,40 @@ mod tests {
         let instance = parse_instance_skill(&shot).unwrap();
         assert_eq!(instance.skill, 60100);
         assert_eq!(instance.x, 8.0);
+    }
+
+    #[test]
+    fn player_location_round_trips_hydra_offsets() {
+        let mut packet = vec![0u8; 0x2b];
+        packet[0..2].copy_from_slice(&0x2bu16.to_le_bytes());
+        packet[2..4].copy_from_slice(&50765u16.to_le_bytes());
+        packet[0x04..0x08].copy_from_slice(&88029.71f32.to_le_bytes());
+        packet[0x08..0x0c].copy_from_slice(&(-5677.01f32).to_le_bytes());
+        packet[0x0c..0x10].copy_from_slice(&1072.84f32.to_le_bytes());
+        packet[0x10..0x12].copy_from_slice(&90i16.to_le_bytes());
+        packet[0x12..0x14].copy_from_slice(&45i16.to_le_bytes());
+        packet[0x14..0x18].copy_from_slice(&88030.0f32.to_le_bytes());
+        packet[0x18..0x1c].copy_from_slice(&(-5678.0f32).to_le_bytes());
+        packet[0x1c..0x20].copy_from_slice(&1073.0f32.to_le_bytes());
+        packet[0x20..0x24].copy_from_slice(&7u32.to_le_bytes());
+        packet[0x24..0x26].copy_from_slice(&110u16.to_le_bytes());
+        packet[0x26] = 0;
+        packet[0x27..0x2b].copy_from_slice(&1234u32.to_le_bytes());
+        let loc = parse_player_location(&packet).unwrap();
+        assert_eq!(loc.w, 90);
+        assert_eq!(loc.look, 45);
+        assert_eq!(loc.kind, 7);
+        assert_eq!(loc.speed, 110);
+        assert_eq!(loc.time, 1234);
+        let echo = s_user_location(42667, game_id(3), &loc);
+        assert_eq!(echo.len(), 0x31);
+        assert_eq!(&echo[4..12], &game_id(3).to_le_bytes());
+        assert_eq!(&echo[0x0c..0x10], &88029.71f32.to_le_bytes());
+        assert_eq!(&echo[0x18..0x1a], &90u16.to_le_bytes());
+        assert_eq!(&echo[0x1a..0x1c], &45u16.to_le_bytes());
+        assert_eq!(&echo[0x1c..0x1e], &110u16.to_le_bytes());
+        assert_eq!(&echo[0x1e..0x22], &88030.0f32.to_le_bytes());
+        assert_eq!(&echo[0x2a..0x2e], &7u32.to_le_bytes());
+        assert_eq!(echo[0x2e], 0);
     }
 }

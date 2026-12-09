@@ -91,7 +91,7 @@ pub fn wait_for_new(name: &str, existing: &HashSet<u32>, timeout: Duration) -> R
             }
         }
         if started.elapsed() >= timeout {
-            return Err(format!("{name} не появился"));
+            return Err(format!("{name} did not appear"));
         }
         std::thread::sleep(Duration::from_millis(200));
     }
@@ -124,20 +124,20 @@ fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
     let button_done = button_head.first() == Some(&0xE9);
     let create_done = create_head.first() == Some(&0xE9);
     if tick_done && button_done && create_done {
-        return Err("клиент уже пропатчен без адреса флага, перезапустите TERA.exe".into());
+        return Err("client already patched without a flag address, restart TERA.exe".into());
     }
     if tick_done || button_done || create_done {
-        return Err("патч оборвался на предыдущем запуске, перезапустите клиент".into());
+        return Err("patch broke on the previous run, restart the client".into());
     }
     if tick_bytes.as_slice() != TICK_PROLOGUE {
         return Err(format!(
-            "тик лобби {:02x?}, ожидался пролог 115.02",
+            "lobby tick {:02x?}, expected 115.02 prologue",
             tick_bytes
         ));
     }
     let send = call_target(&create_head, create)?;
     if send != module.base.wrapping_add(SEND_RVA) {
-        return Err(format!("отправка создания ведёт на {send:x}"));
+        return Err(format!("create send points to {send:x}"));
     }
     let (prologue, stolen) = take_prologue(&button_head, button)?;
 
@@ -148,7 +148,7 @@ fn arm_process(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
     let button_stub = button_stub(button_code, cave, button, &prologue, stolen)?;
     let tick_stub = tick_stub(tick_code, cave, tick)?;
     if tick_stub.len() > 0x200 {
-        return Err(format!("код тика {} байт, пещера кончилась", tick_stub.len()));
+        return Err(format!("tick stub is {} bytes, code cave ran out", tick_stub.len()));
     }
     let create_stub = create_stub(
         create_code,
@@ -205,7 +205,7 @@ impl Armed {
                 return Ok(());
             }
             if started.elapsed() >= timeout {
-                return Err(format!("панель {which:?} не стала активной"));
+                return Err(format!("panel {which:?} did not become active"));
             }
             std::thread::sleep(Duration::from_millis(100));
         }
@@ -218,7 +218,7 @@ impl Armed {
                 return Ok(());
             }
             if started.elapsed() >= timeout {
-                return Err(format!("панель {which:?} всё ещё активна"));
+                return Err(format!("panel {which:?} is still active"));
             }
             std::thread::sleep(Duration::from_millis(100));
         }
@@ -229,12 +229,12 @@ impl Armed {
         with_process(self.pid, |process| {
             let singleton = read_u64(process, self.base.wrapping_add(LOBBY_SINGLETON_RVA))?;
             if singleton == 0 {
-                return Err("singleton лобби нулевой".into());
+                return Err("lobby singleton is null".into());
             }
             // Connection object used by the create-send path (notes: singleton+0x18).
             let conn = read_u64(process, singleton.wrapping_add(0x18))?;
             if conn == 0 {
-                return Err("сокет клиента ещё не готов".into());
+                return Err("client socket is not ready yet".into());
             }
             let send = self.base.wrapping_add(SEND_RVA);
             let mut packet = Vec::with_capacity(9);
@@ -317,14 +317,14 @@ fn run_remote(process: windows::Win32::Foundation::HANDLE, code: u64) -> Result<
     let _ = unsafe { GetExitCodeThread(thread, &mut exit) };
     let _ = unsafe { CloseHandle(thread) };
     if wait.0 != 0 {
-        return Err(format!("удалённый вызов не завершился (wait={}, exit={exit})", wait.0));
+        return Err(format!("remote call did not finish (wait={}, exit={exit})", wait.0));
     }
     Ok(())
 }
 
 fn call_target(bytes: &[u8], site: u64) -> Result<u64, String> {
     if bytes.first() != Some(&0xE8) || bytes.len() < 5 {
-        return Err(format!("по {site:x} ожидался call, {:02x?}", bytes));
+        return Err(format!("expected call at {site:x}, {:02x?}", bytes));
     }
     let disp = i32::from_le_bytes(bytes[1..5].try_into().unwrap());
     Ok(site.wrapping_add(5).wrapping_add(disp as u64))
@@ -337,7 +337,7 @@ struct Module {
 
 fn wait_module(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<Module, String> {
     let started = Instant::now();
-    let mut detail = String::from("процесс ещё без образа");
+    let mut detail = String::from("process has no image yet");
     loop {
         if let Some(module) = image_from_peb(process) {
             return Ok(module);
@@ -348,7 +348,7 @@ fn wait_module(process: windows::Win32::Foundation::HANDLE, pid: u32) -> Result<
             Err(err) => detail = err,
         }
         if started.elapsed() >= Duration::from_secs(30) {
-            return Err(format!("модуль TERA.exe в процессе {pid} не найден: {detail}"));
+            return Err(format!("TERA.exe module not found in process {pid}: {detail}"));
         }
         std::thread::sleep(Duration::from_millis(100));
     }
@@ -438,7 +438,7 @@ fn find_module(process: windows::Win32::Foundation::HANDLE, name: &str) -> Resul
     };
     if !ok.as_bool() {
         let err = unsafe { GetLastError() };
-        return Err(format!("список модулей недоступен ({})", err.0));
+        return Err(format!("module list unavailable ({})", err.0));
     }
     let count = (needed as usize / size_of::<windows::Win32::Foundation::HMODULE>()).min(modules.len());
     for module in modules.into_iter().take(count) {
@@ -457,7 +457,7 @@ fn find_module(process: windows::Win32::Foundation::HANDLE, name: &str) -> Resul
             K32GetModuleInformation(process, module, &mut info, size_of::<MODULEINFO>() as u32)
         };
         if !info_ok.as_bool() || info.lpBaseOfDll.is_null() {
-            return Err(format!("база {name} не прочитана"));
+            return Err(format!("base of {name} was not read"));
         }
         let base = info.lpBaseOfDll as u64;
         return Ok(Some(Module {
@@ -477,7 +477,7 @@ fn wait_unpacked(process: windows::Win32::Foundation::HANDLE, tick: u64) -> Resu
             }
         }
         if started.elapsed() >= Duration::from_secs(90) {
-            return Err("клиент не распаковался: пролог тика лобби не совпал".into());
+            return Err("client did not unpack: lobby tick prologue mismatch".into());
         }
         std::thread::sleep(Duration::from_millis(100));
     }
@@ -490,7 +490,7 @@ fn take_prologue(bytes: &[u8], ip: u64) -> Result<(Vec<Instruction>, usize), Str
     while stolen < 5 {
         let insn = decoder.decode();
         if insn.is_invalid() || insn.len() == 0 || stolen + insn.len() > bytes.len() {
-            return Err(format!("пролог кнопки не разобран: {:02x?}", &bytes[..bytes.len().min(16)]));
+            return Err(format!("button prologue not parsed: {:02x?}", &bytes[..bytes.len().min(16)]));
         }
         let flow = insn.flow_control();
         if !matches!(
@@ -504,7 +504,7 @@ fn take_prologue(bytes: &[u8], ip: u64) -> Result<(Vec<Instruction>, usize), Str
                 | FlowControl::Return
         ) {
             return Err(format!(
-                "пролог кнопки прерывается на {:x}",
+                "button prologue breaks at {:x}",
                 insn.ip().wrapping_sub(ip.wrapping_sub(BUTTON_RVA))
             ));
         }
@@ -518,7 +518,7 @@ fn take_prologue(bytes: &[u8], ip: u64) -> Result<(Vec<Instruction>, usize), Str
         }
     }
     if stolen < 5 {
-        return Err(format!("пролог кнопки короче прыжка: {:02x?}", &bytes[..stolen]));
+        return Err(format!("button prologue shorter than jump: {:02x?}", &bytes[..stolen]));
     }
     Ok((insns, stolen))
 }
@@ -581,7 +581,7 @@ fn tick_stub(code: u64, flag: u64, site: u64) -> Result<Vec<u8>, String> {
     for at in [skip_flag, skip_pending, skip_panel, skip_race] {
         let rel = original - (at + 2);
         if rel >= 128 {
-            return Err("переход в пещере тика не влезает".into());
+            return Err("jump does not fit in the tick cave".into());
         }
         stub[at + 1] = rel as u8;
     }
@@ -609,7 +609,7 @@ fn create_stub(code: u64, site: u64, send: u64, return_to_list: u64) -> Result<V
 
 fn rel32(target: u64, next: u64) -> Result<i32, String> {
     let disp = target as i128 - next as i128;
-    i32::try_from(disp).map_err(|_| "прыжок не влезает в rel32".into())
+    i32::try_from(disp).map_err(|_| "jump does not fit in rel32".into())
 }
 
 fn jump(
@@ -624,7 +624,7 @@ fn jump(
     replacement[1..5].copy_from_slice(&disp.to_le_bytes());
     let current = read_exact(process, site, expected.len())?;
     if current.as_slice() != expected {
-        return Err(format!("байт по {site:x} уже другие"));
+        return Err(format!("bytes at {site:x} are already different"));
     }
     let mut old = PAGE_EXECUTE_READWRITE;
     unsafe { VirtualProtectEx(process, site as *const _, replacement.len(), PAGE_EXECUTE_READWRITE, &mut old) }
@@ -648,9 +648,9 @@ fn write_bytes(process: windows::Win32::Foundation::HANDLE, address: u64, bytes:
             Some(&mut written),
         )
     }
-    .map_err(|err| format!("запись {address:x}: {err}"))?;
+    .map_err(|err| format!("write {address:x}: {err}"))?;
     if written != bytes.len() {
-        return Err(format!("запись {address:x} оборвалась"));
+        return Err(format!("write {address:x} truncated"));
     }
     Ok(())
 }
@@ -667,9 +667,9 @@ fn read_exact(process: windows::Win32::Foundation::HANDLE, address: u64, len: us
             Some(&mut got),
         )
     }
-    .map_err(|_| format!("чтение {address:x} не удалось"))?;
+    .map_err(|_| format!("read {address:x} failed"))?;
     if got != len {
-        return Err(format!("чтение {address:x} неполное"));
+        return Err(format!("read {address:x} incomplete"));
     }
     Ok(bytes)
 }
@@ -686,7 +686,7 @@ fn allocate_near(
     if let Some(address) = scan_free(process, hint, site, size, false) {
         return Ok(address);
     }
-    Err("рядом с клиентом нет свободной страницы".into())
+    Err("no free page near the client".into())
 }
 
 fn scan_free(

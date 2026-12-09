@@ -1,45 +1,48 @@
 # Devlog
 
-Журнал побед, шагов и честных тупиков по TERASim. Одна запись — одно движение вперёд.
+A journal of wins, steps, and honest dead ends on TERASim. One entry — one move forward.
 
-## Формат файла
+## File format
 
 `notes/devlog/YYYY-MM-DD-slug.md`
 
 ```md
-# YYYY-MM-DD — живой заголовок (клиент / протокол)
+# YYYY-MM-DD — living headline (client / protocol)
 
-Итог: что игрок или протокол реально получили. Фактами, без отчёта.
+Result: what the player or protocol actually got. Facts, not a status report.
 
-Что под капотом:
+Under the hood:
 - …
 
-Известные баги / дальше:
+Known bugs / next:
 - …
 
-Commit: subject или hash
+Commit: subject or hash
 ```
 
-## Голос
+## Voice
 
-1. Без рубрик «Доказательство» и «Как проверили». Результат — обычным текстом.
-2. Не пережёвывать одну мысль дважды разными словами.
-3. Активные глаголы: расковыряли, подружили, пробили, починили — не канцелярит.
-4. Баги обыгрывать честно и смешно, если есть чем («провал в бездну под текстуры», а не «некорректные координаты»).
+1. No «Proof» or «How we verified» sections. State the result in plain text.
+2. Do not chew the same idea twice in different words.
+3. Active verbs: dug into, wired up, punched through, fixed — not bureaucratic fluff.
+4. Play bugs honest and funny when you can («fell through the floor under the textures», not «incorrect coordinates»).
 
-Без упоминания IDE и агентов.
+No mentioning IDEs or agents.
 
-## Записи
+## Entries
 
-| Дата | Файл | Итог |
-|------|------|------|
-| 2026-10-22 | [project-born](2026-10-22-project-born.md) | Репа и цель 115.02 |
-| 2026-10-26 | [arbiter-login](2026-10-26-arbiter-login.md) | Локальный логин до лобби |
-| 2026-10-29 | [hydra](2026-10-29-hydra.md) | Сканер живого клиента |
-| 2026-10-29 | [characters](2026-10-29-characters.md) | Список и создание на сервере |
-| 2026-10-29 | [lobby-patch](2026-10-29-lobby-patch.md) | RaceScene через патч лаунчера |
-| 2026-11-20 | [character-creation-done](2026-11-20-character-creation-done.md) | Создание персонажа закрыто |
-| 2026-11-20 | [smoke](2026-11-20-smoke.md) | Live smoke-сценарии |
-| 2026-11-20 | [select-user](2026-11-20-select-user.md) | Выход из SelectScene |
-| 2026-12-09 | [enter-world](2026-12-09-enter-world.md) | Первый вход в GameScene |
-| 2026-12-09 | [on-the-ground](2026-12-09-on-the-ground.md) | Земля, полоски и удар с кнопки |
+| Date | File | Result |
+|------|------|--------|
+| 2026-10-22 | [project-born](2026-10-22-project-born.md) | Repo and target 115.02 |
+| 2026-10-26 | [arbiter-login](2026-10-26-arbiter-login.md) | Local login through to lobby |
+| 2026-10-29 | [hydra](2026-10-29-hydra.md) | Live client scanner |
+| 2026-10-29 | [characters](2026-10-29-characters.md) | List and create on the server |
+| 2026-10-29 | [lobby-patch](2026-10-29-lobby-patch.md) | RaceScene via launcher patch |
+| 2026-11-20 | [character-creation-done](2026-11-20-character-creation-done.md) | Character creation closed |
+| 2026-11-20 | [smoke](2026-11-20-smoke.md) | Live smoke scenarios |
+| 2026-11-20 | [select-user](2026-11-20-select-user.md) | Exit from SelectScene |
+| 2026-12-09 | [enter-world](2026-12-09-enter-world.md) | First entry into GameScene |
+| 2026-12-09 | [on-the-ground](2026-12-09-on-the-ground.md) | Ground, bars, and a hotbar swing |
+| 2026-12-09 | [walk-jump](2026-12-09-walk-jump.md) | `C_PLAYER_LOCATION` parse + `S_USER_LOCATION` echo |
+| 2026-12-09 | [walk-echo](2026-12-09-walk-echo.md) | Echo only jump kinds; WASD predicted again |
+| 2026-12-09 | [land-camera](2026-12-09-land-camera.md) | No local `S_USER_LOCATION` echo; landing camera |

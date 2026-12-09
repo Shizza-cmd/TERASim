@@ -1,12 +1,12 @@
-# 2026-11-20 — SelectScene наконец отпускает
+# 2026-11-20 — SelectScene finally lets go
 
-Итог: smoke `lobby-enter` зелёный. Клиент шлёт `C_SELECT_USER`, arbiter отвечает `S_SELECT_USER` + заглушка `S_LOAD_TOPO`, панель выбора персонажа снимается. Это ещё не мир — но из лобби уже выпихивает.
+Result: smoke `lobby-enter` is green. Client sends `C_SELECT_USER`, arbiter replies `S_SELECT_USER` + stub `S_LOAD_TOPO`, character-select panel drops. This is not the world yet — but it already kicks you out of the lobby.
 
-Что под капотом:
-- Разбор `C_SELECT_USER` / `S_SELECT_USER`, минимальный `S_LOAD_TOPO`.
-- В smoke обход мёртвого StartGame: прямой send `C_SELECT_USER` на id персонажа.
+Under the hood:
+- Parse of `C_SELECT_USER` / `S_SELECT_USER`, minimal `S_LOAD_TOPO`.
+- In smoke, bypass dead StartGame: direct send of `C_SELECT_USER` for the character id.
 
-Известные баги / дальше:
-- Без полного `S_LOGIN` клиент уходит с лобби и крутит загрузку в никуда. Настоящий пробой мира — следующая глава.
+Known bugs / next:
+- Without a full `S_LOGIN` the client leaves the lobby and spins loading into nowhere. Real world breakthrough is the next chapter.
 
 Commit: `enter world from smoke via C_SELECT_USER` (`4acbba5`)

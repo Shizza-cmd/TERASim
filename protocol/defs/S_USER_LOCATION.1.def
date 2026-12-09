@@ -1,0 +1,15 @@
+# Client 115.02 / protocol 387463.
+# Handler RVA 0xe94550; client builder length 0x31 at RVA 0xef7f5c.
+uint64 gameId
+float x
+float y
+float z
+uint16 w
+uint16 look
+uint16 speed
+float destX
+float destY
+float destZ
+uint32 type
+uint8 flag
+uint16 pad

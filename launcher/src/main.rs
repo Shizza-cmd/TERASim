@@ -321,11 +321,11 @@ pub(crate) fn start_host_window(config: &Config) -> Result<(), String> {
     });
     let hwnd = rx
         .recv_timeout(Duration::from_secs(5))
-        .map_err(|_| "хост-окно лаунчера не ответило".to_string())??;
+        .map_err(|_| "launcher host window did not answer".to_string())??;
     let deadline = Instant::now() + Duration::from_secs(2);
     while MAIN_HWND.load(Ordering::Relaxed) == 0 {
         if Instant::now() >= deadline {
-            return Err("MAIN_HWND не установлен".into());
+            return Err("MAIN_HWND is not set".into());
         }
         thread::sleep(Duration::from_millis(20));
     }
@@ -386,13 +386,13 @@ fn create_host_window(config: &Config, visible: bool) -> Result<HWND, String> {
         24,
         100,
     )?;
-    let _browse = child(hwnd, instance.into(), "BUTTON", "Обзор", button_style(), 496, 38, 112, 28, ID_BROWSE as isize)?;
-    let launch = child(hwnd, instance.into(), "BUTTON", "Запустить", button_style(), 16, 80, 140, 32, ID_LAUNCH as isize)?;
+    let _browse = child(hwnd, instance.into(), "BUTTON", "Browse", button_style(), 496, 38, 112, 28, ID_BROWSE as isize)?;
+    let launch = child(hwnd, instance.into(), "BUTTON", "Launch", button_style(), 16, 80, 140, 32, ID_LAUNCH as isize)?;
     let status = child(
         hwnd,
         instance.into(),
         "STATIC",
-        "Выберите файл клиента и нажмите «Запустить»",
+        "Pick the client file and press Launch",
         WS_CHILD | WS_VISIBLE,
         170,
         86,
@@ -400,7 +400,7 @@ fn create_host_window(config: &Config, visible: bool) -> Result<HWND, String> {
         40,
         104,
     )?;
-    let _label = child(hwnd, instance.into(), "STATIC", "Файл клиента", WS_CHILD | WS_VISIBLE, 16, 16, 200, 18, 105)?;
+    let _label = child(hwnd, instance.into(), "STATIC", "Client file", WS_CHILD | WS_VISIBLE, 16, 16, 200, 18, 105)?;
     let initial = initial_exe(config);
     set_text(path_box, &initial.display().to_string());
 
@@ -496,7 +496,7 @@ fn on_launch() {
     };
     let exe = PathBuf::from(window_text(hwnd_of(&PATH_HWND)));
     if !exe.is_file() {
-        set_status(&format!("нет файла {}", exe.display()));
+        set_status(&format!("no file {}", exe.display()));
         return;
     }
     unsafe {
@@ -520,21 +520,21 @@ fn on_launch() {
 
 fn launch(config: &Config, config_path: &Path, exe: &Path) -> Result<(), String> {
     let root = client_root_from_exe(exe);
-    set_status("Настраиваю окно клиента");
+    set_status("Configuring client window");
     display::apply(&root, config.screen_width, config.screen_height, &config.screen_mode)?;
 
-    set_status("Беру билет");
+    set_status("Getting ticket");
     ensure_session(config, &root)?;
     let _ = remember_exe(config_path, exe);
 
-    set_status("Запускаю клиент");
+    set_status("Starting client");
     let before = patch::pids("TERA.exe");
     let _pid = start_process(exe)?;
-    set_status("Жду распаковку TERA.exe");
+    set_status("Waiting for TERA.exe unpack");
     let game = patch::wait_for_new("TERA.exe", &before, Duration::from_secs(120))?;
-    set_status("Ставлю патч");
+    set_status("Applying patch");
     let armed = patch::arm(game)?;
-    set_status("Патч установлен. «Новый персонаж» откроет выбор расы.");
+    set_status("Patch applied. New Character will open race select.");
     println!("patched TERA.exe pid {} flag {:x}", armed.pid, armed.flag);
     Ok(())
 }
@@ -573,9 +573,9 @@ fn remember_exe(path: &Path, exe: &Path) -> Result<(), String> {
 }
 
 pub(crate) fn start_process(exe: &Path) -> Result<u32, String> {
-    let cwd = exe.parent().ok_or("у файла клиента нет папки")?;
-    let mut application = wide(exe.to_str().ok_or("путь клиента не unicode")?);
-    let mut directory = wide(cwd.to_str().ok_or("путь клиента не unicode")?);
+    let cwd = exe.parent().ok_or("client file has no parent folder")?;
+    let mut application = wide(exe.to_str().ok_or("client path is not unicode")?);
+    let mut directory = wide(cwd.to_str().ok_or("client path is not unicode")?);
     let startup = STARTUPINFOW {
         cb: std::mem::size_of::<STARTUPINFOW>() as u32,
         ..Default::default()
@@ -595,7 +595,7 @@ pub(crate) fn start_process(exe: &Path) -> Result<u32, String> {
             &mut process,
         )
     }
-    .map_err(|err| format!("запуск {}: {err}", exe.display()))?;
+    .map_err(|err| format!("start {}: {err}", exe.display()))?;
     let pid = process.dwProcessId;
     println!("started {} pid {pid}", exe.display());
     unsafe {
@@ -612,7 +612,7 @@ fn browse(owner: HWND) {
         file[index] = unit;
     }
     let filter = wide_units("Executable\0*.exe\0\0");
-    let title = wide("Файл клиента");
+    let title = wide("Client file");
     let mut dialog = OPENFILENAMEW {
         lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
         hwndOwner: owner,

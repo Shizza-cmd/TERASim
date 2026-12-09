@@ -1,0 +1,14 @@
+# Client 115.02 / protocol 387463.
+# Built at RVA 0xeeb4a7; length 0x2B. Scratch fills at image+0x31BEF90.
+float x
+float y
+float z
+int16 w
+int16 look
+float destX
+float destY
+float destZ
+uint32 type
+uint16 speed
+uint8 flag
+uint32 time

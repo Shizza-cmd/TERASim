@@ -557,6 +557,8 @@ fn force(options: Options) {
 /// Character select shows its buttons by switching the UI page to EnterLobby
 /// after the window. Creation only showed the 3D scene. Ask for the RaceScene
 /// page the same way, without touching the active lobby panel.
+/// Kept for manual hydra probing; not wired to a CLI command yet.
+#[allow(dead_code)]
 fn show_race_page(pid: u32, image: &process::Image) -> Result<(), String> {
     let site = image.base.wrapping_add(0x16735F3);
     let original = read_bytes(pid, site, 23)?;

@@ -1,14 +1,14 @@
-# 2026-12-09 — Первый вход в игровой мир (115.02 / 387463)
+# 2026-12-09 — First entry into the game world (115.02 / 387463)
 
-Итог: успешный переход из лобби в GameScene. Загрузка дошла до 100%, HUD и чат на месте, персонаж 1-го уровня уже в мире. В логах чисто проходит связка `C_LOAD_TOPO_FIN` → `S_SPAWN_ME`.
+Result: successful transition from lobby into GameScene. Loading hit 100%, HUD and chat are there, a level-1 character is already in the world. Logs cleanly pass the chain `C_LOAD_TOPO_FIN` → `S_SPAWN_ME`.
 
-Что под капотом:
-- Сдампили таблицу хендлеров (`protocol/handlers-387463.txt`).
-- Расковыряли `S_LOGIN` по хендлеру `0xe14cc0` (база от `S_LOGIN.14` + хвост под 115.02).
-- Подружили базовый флоу входа: `S_SELECT_USER` → `S_LOGIN` → `S_LOAD_TOPO`, а по готовности клиента (`C_LOAD_TOPO_FIN`) отдаём `S_SPAWN_ME`.
+Under the hood:
+- Dumped the handler table (`protocol/handlers-387463.txt`).
+- Dug into `S_LOGIN` via handler `0xe14cc0` (base from `S_LOGIN.14` + 115.02 tail).
+- Wired the basic enter flow: `S_SELECT_USER` → `S_LOGIN` → `S_LOAD_TOPO`, and when the client is ready (`C_LOAD_TOPO_FIN`) we hand out `S_SPAWN_ME`.
 
-Известные баги (план на следующий спринт):
-- Провал в бездну под текстуры: спавн в `0, 0, 0` под мешем зоны `7001` — нужны живые стартовые координаты.
-- Сломанный HUD: HP/MP показывают `NaN%` — нужен `S_PLAYER_STAT_UPDATE`.
+Known bugs (plan for the next sprint):
+- Fell through the floor under the textures: spawn at `0, 0, 0` under zone `7001` mesh — need live start coordinates.
+- Broken HUD: HP/MP show `NaN%` — need `S_PLAYER_STAT_UPDATE`.
 
 Commit: `enter the world via S_LOGIN and S_SPAWN_ME` (`b024883`)

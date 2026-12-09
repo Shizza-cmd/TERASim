@@ -1,24 +1,24 @@
-# Создание персонажа, клиент 115.02 (протокол 387463)
+# Character creation, client 115.02 (protocol 387463)
 
-Заметка на 28 октября 2026. Экрана с кнопками расы нет. Ниже то, что уже проверено, чтобы не повторять те же шаги.
+Note from 28 October 2026. No screen with race buttons yet. Below is what already got checked, so we do not repeat the same steps.
 
-Клиент: `D:\Games\TERA-115.02\Tera`. Адреса ниже — RVA от базы `TERA.exe`. База при запуске другая.
+Client: `D:\Games\TERA-115.02\Tera`. Addresses below are RVAs from the `TERA.exe` base. The base at runtime is different.
 
-## Что видно на экране
+## What you see on screen
 
-Кнопка «Новый персонаж» до сервера доходит: клиент шлёт `C_CAN_CREATE_USER` (опкод `41834`). Сервер отвечает `S_CAN_CREATE_USER` (`21098`) одним байтом «можно».
+The «New Character» button reaches the server: the client sends `C_CAN_CREATE_USER` (opcode `41834`). The server replies `S_CAN_CREATE_USER` (`21098`) with a single «ok» byte.
 
-Если проверка панели в клиенте пройдена, трёхмерный фон меняется, музыка не рвётся, загрузки нет. Кнопок расы, класса и имени нет. Если следом ответить на повторный `C_GET_USER_LIST`, экран сразу возвращается к выбору персонажа.
+If the client's panel check passes, the 3D backdrop changes, music does not cut, there is no loading. No race, class, or name buttons. If you then answer the repeat `C_GET_USER_LIST`, the screen snaps straight back to character select.
 
-## Две разные панели
+## Two different panels
 
-Объект лобби: `[[TERA.exe+0x3122040] + 0x1E0]`.
+Lobby object: `[[TERA.exe+0x3122040] + 0x1E0]`.
 
-Активная панель лежит в `lobby+0x74`. Пока открыт список персонажей, там указатель из `lobby+0x10`.
+The active panel lives at `lobby+0x74`. While the character list is open, that is a pointer from `lobby+0x10`.
 
-Имена панелей читает функция `0x12F0B00`: сравнивает `lobby+0x74` со слотами и возвращает UTF-16 строку. Строки и слоты:
+Panel names are read by function `0x12F0B00`: it compares `lobby+0x74` to the slots and returns a UTF-16 string. Strings and slots:
 
-| Слот | Имя | RVA строки | Vtable панели |
+| Slot | Name | String RVA | Panel vtable |
 |---|---|---|---|
 | `+0x08` | ServerScene | `0x25BC518` | `0x26CF2F0` |
 | `+0x10` | SelectScene | `0x25BC530` | `0x26C1720` |
@@ -28,140 +28,140 @@
 | `+0x60` | GameScene | `0x25BC408` | `0x26876C0` |
 | `+0x68` | TeleportScene | `0x25BC620` | `0x2820028` |
 
-Запасное имя, если лобби ещё нет: `Unknown`, строка `0x25BC508`.
+Fallback name when there is no lobby yet: `Unknown`, string `0x25BC508`.
 
-`RaceScene` (`+0x18`) — панель кнопок расы. `CustomizeScene` (`+0x20`) — трёхмерный фон создания. Это не одна и та же панель. Раньше `+0x20` называли панелью создания целиком. Это неверно: серверный ответ двигает только фон.
+`RaceScene` (`+0x18`) — the race-button panel. `CustomizeScene` (`+0x20`) — the 3D create backdrop. Not the same panel. Earlier people called `+0x20` the whole create panel. That is wrong: the server reply only moves the backdrop.
 
-Конструктор объекта `RaceScene` ставит vtable в `0x165C792` (`lea` на `0x26C1398`).
+The `RaceScene` object constructor plants the vtable at `0x165C792` (`lea` onto `0x26C1398`).
 
-## Что делает ответ сервера
+## What the server reply does
 
-Обработчик `S_CAN_CREATE_USER` — `0xEAD7B0`. Таблица обработчиков: `TERA.exe+0x3122060`, слот на опкод, 8 байт.
+Handler for `S_CAN_CREATE_USER` — `0xEAD7B0`. Handler table: `TERA.exe+0x3122060`, slot per opcode, 8 bytes.
 
-Порядок в обработчике:
+Order inside the handler:
 
 1. `lobby = [singleton+0x1E0]`.
-2. Берёт панель `lobby+0x20` (`CustomizeScene`).
-3. `call 0x1588880` — проверка, что панель жива. Окно открывается только если активный слот `lobby+0x74` равен переданной панели. Пока активен список (`+0x10`), проверка ложна.
-4. Байт пакета по смещению `+4`. Наш `S_CAN_CREATE_USER.1.def` — это ровно этот байт.
-5. Если проверка прошла и байт ненулевой: `call 0x1673450` с `rcx = панель +0x20`, `edx = 1`.
-6. Успешный путь около `0x16735F3` открывает окно `0x3F2`. Это смена фона. Страницу с кнопками этот путь не вызывает.
+2. Takes panel `lobby+0x20` (`CustomizeScene`).
+3. `call 0x1588880` — check that the panel is alive. The window opens only if the active slot `lobby+0x74` equals the panel passed in. While the list (`+0x10`) is active, the check is false.
+4. Packet byte at offset `+4`. Our `S_CAN_CREATE_USER.1.def` is exactly that byte.
+5. If the check passed and the byte is non-zero: `call 0x1673450` with `rcx = panel +0x20`, `edx = 1`.
+6. The success path around `0x16735F3` opens window `0x3F2`. That is a backdrop swap. That path never calls the button page.
 
-Пока `+0x74` указывает на `SelectScene`, байт «можно» для клиента значит «запроси список ещё раз» (`C_GET_USER_LIST`, опкод `49866`). Повтор того же `21098` панель не переключает.
+While `+0x74` points at `SelectScene`, the «ok» byte means «ask for the list again» to the client (`C_GET_USER_LIST`, opcode `49866`). Repeating the same `21098` does not switch the panel.
 
-В `arbiter/src/session.rs` после успешного `S_CAN_CREATE_USER` следующий `C_GET_USER_LIST` глотается один раз (`hold_list`). Так сцена не отскакивает назад. Кнопки от этого не появляются. На входе в выбор персонажей клиент сам шлёт `C_CAN_CREATE_USER`, сервер отвечает «можно» и глотает следующий список. Получается цикл из трёх пар «можно / held character list», затем пустые кадры.
+In `arbiter/src/session.rs`, after a successful `S_CAN_CREATE_USER`, the next `C_GET_USER_LIST` is swallowed once (`hold_list`). That stops the scene from bouncing back. Buttons still do not appear. On enter into character select the client itself sends `C_CAN_CREATE_USER`, the server answers «ok» and swallows the next list. You get a loop of three «ok / held character list» pairs, then empty frames.
 
-## Страницы интерфейса
+## UI pages
 
-Функция смены страницы: `0x1A9E080`. На неё ровно четыре ссылки:
+Page-switch function: `0x1A9E080`. Exactly four references to it:
 
-| Место | Страница | RVA строки | Окно перед этим |
+| Site | Page | String RVA | Window before that |
 |---|---|---|---|
-| `0x167C978`, функция `0x167C890` | EnterLobby | `0x26BA708` | `0x3EC` |
+| `0x167C978`, function `0x167C890` | EnterLobby | `0x26BA708` | `0x3EC` |
 | `0x1589DBF` | EnterWorld | `0x267E0E0` | `0x3F4` |
-| `0x13CB507` | TeraCubeVisible | `0x25F6700` | нет, `edx` 0 или 1 |
-| `0x1674495`, функция `0x1674430` | StartLogo | `0x26B5E98` | нет |
+| `0x13CB507` | TeraCubeVisible | `0x25F6700` | none, `edx` 0 or 1 |
+| `0x1674495`, function `0x1674430` | StartLogo | `0x26B5E98` | none |
 
-Вызов списка персонажей: `xor r8d, r8d; lea rcx, EnterLobby; xor edx, edx; call 0x1A9E080`. Кто вызывает саму функцию `0x167C890`: `call 0x1667D16`, `jmp 0x167BB98`.
+Call that opens the character list: `xor r8d, r8d; lea rcx, EnterLobby; xor edx, edx; call 0x1A9E080`. Who calls function `0x167C890` itself: `call 0x1667D16`, `jmp 0x167BB98`.
 
-`RaceScene` в этот переключатель нигде не передаётся. Единственная кодовая ссылка на строку `0x25BC548` — `lea` в `0x12F0BC2`, внутри определителя имени активной панели. Вызов `0x1A9E080` со строкой `RaceScene` — не путь клиента. Такой хук уже ронял процесс.
+`RaceScene` is never passed into that switcher. The only code reference to string `0x25BC548` is a `lea` at `0x12F0BC2`, inside the active-panel name resolver. Calling `0x1A9E080` with the `RaceScene` string is not a client path. That hook already crashed the process.
 
-В таблице `RaceScene` нет метода, похожего на показ `EnterLobby`. Смотрелись слоты vtable: `[4] = 0x16744A0`, `[9] = 0x167C4B0`. Ни один не вызывает `0x1A9E080`.
+There is no method in the `RaceScene` table that looks like showing `EnterLobby`. Vtable slots checked: `[4] = 0x16744A0`, `[9] = 0x167C4B0`. Neither calls `0x1A9E080`.
 
-## Пакеты рядом с кликом
+## Packets around the click
 
-Номера этого клиента, карта `protocol/387463.map`:
+Numbers for this client, map `protocol/387463.map`:
 
 - `C_CHECK_VERSION` `19900`
 - `C_LOGIN_ARBITER` `40075`
 - `C_SET_VISIBLE_RANGE` `38644`
-- `C_GET_USER_LIST` `49866`, ответ `S_GET_USER_LIST` `39197`
-- `C_CAN_CREATE_USER` `41834`, ответ `S_CAN_CREATE_USER` `21098`
-- `C_SELECT_USER` `42040`, ответ `S_SELECT_USER` `58624`
+- `C_GET_USER_LIST` `49866`, reply `S_GET_USER_LIST` `39197`
+- `C_CAN_CREATE_USER` `41834`, reply `S_CAN_CREATE_USER` `21098`
+- `C_SELECT_USER` `42040`, reply `S_SELECT_USER` `58624`
 
-`43849` (`0xAB49`), 151 байт. Сборщик `0x165A930`: номер, несколько чисел, две строки UTF-16. Уходит один раз сразу после первого списка персонажей, до клика по созданию. Это не команда открытия кнопок. В коде больше нет честного `mov edx, 43849`; второй «хит» — случайный `ret 0xAB49` в некоде.
+`43849` (`0xAB49`), 151 bytes. Builder `0x165A930`: number, a few integers, two UTF-16 strings. Leaves once right after the first character list, before the create click. Not a command that opens buttons. There is no honest `mov edx, 43849` left in the code; the second «hit» is a random `ret 0xAB49` in non-code.
 
-`38386`, `47769`, `54395` — кадры по 4 байта, поля пустые. В исполняемом коде нет места, где из них собирается пакет. Приходят пачкой после цикла «можно создать / запроси список». Тем же составом они были на пустом фоне. Ответить на них так, чтобы появились кнопки, нечем.
+`38386`, `47769`, `54395` — 4-byte frames, empty fields. Nowhere in executable code builds a packet from them. They arrive in a burst after the «can create / ask for list» loop. Same composition showed up on the empty backdrop. Nothing to answer them with that would bring buttons up.
 
-Имена и создание, определения уже лежат в `protocol/defs/`:
+Names and create, defs already live in `protocol/defs/`:
 
 - `S_CAN_CREATE_USER.1.def` — `bool ok`
-- `S_CHECK_USERNAME.1.def` — байт: 0 свободно, 1 занято, 2 неверно
+- `S_CHECK_USERNAME.1.def` — byte: 0 free, 1 taken, 2 invalid
 - `S_CREATE_USER.1.def` — `bool success`
-- `C_CREATE_USER.2.def` — имя, детали, форма, пол, раса, класс, внешность
+- `C_CREATE_USER.2.def` — name, details, shape, gender, race, class, appearance
 
-До проверки имени клиент не доходит: её вводят уже на экране кнопок.
+The client never reaches the name check: that is typed on the button screen.
 
-## Что пробовали
+## What we tried
 
-Пакеты:
+Packets:
 
-- Один `21098` с байтом 1. Клиент снова просит список.
-- Тот же ответ второй раз после повторного `C_GET_USER_LIST`. Панель не переключается, список запрашивается опять.
-- Перебор неизвестных ответов сервера. Окно не открылось. Пропадала только подсказка про меню настроек.
-- `S_CHECK_USERNAME` и `S_CREATE_USER`. До них очередь не доходит.
-- Глотать повторный `C_GET_USER_LIST`. Сцена не отскакивает, кнопок нет.
+- One `21098` with byte 1. Client asks for the list again.
+- Same reply a second time after the repeat `C_GET_USER_LIST`. Panel does not switch, list is requested again.
+- Brute-force unknown server replies. Window never opened. Only the settings-menu hint disappeared.
+- `S_CHECK_USERNAME` and `S_CREATE_USER`. The queue never gets that far.
+- Swallow the repeat `C_GET_USER_LIST`. Scene does not bounce, still no buttons.
 
-Память, всё только в живом процессе и пропадает при перезапуске:
+Memory, all only in the live process and gone on restart:
 
-- Искать, кто пишет в `lobby+0x74` указатель панели создания. Статически видны обнуления слота, не установка `RaceScene`. Указатель лобби в этот момент уже в регистре, из `singleton+0x1E0` заново не читается. Конструктор лобби `0x1884FA0` создаёт панели и обнуляет `+0x74`; список занимает слот позже.
-- Отключить проверку «активна панель `+0x20`». Два места заменены на `mov eax, 1` (`B8 01 00 00 00`): `0xEAD7CB` (было `E8 B0 B0 9E 00`) и `0x1673478` (было `E8 03 54 22 00`). Фон меняется, кнопок нет.
-- Вместе с фоном открыть окно `0x3F2` и сделать `+0x20` активной. Снова только фон, либо вспышка и возврат к выбору.
-- Хук на `0x16735F3`: после окна `0x3F2` вызвать `0x1A9E080` со строкой `RaceScene` (`0x25BC548`), не трогая `+0x74`. Клиент вылетел. Функция `show_race_page` в `hydra/src/main.rs` этот хук содержит и никуда не подключена.
-- Записать в `lobby+0x74` панель `+0x20`, пока на экране уже снежная сцена. Клиент принял это за смену карты и включил загрузку. Возврат панели загрузку не отменяет.
+- Find who writes a create-panel pointer into `lobby+0x74`. Statically you see slot zeroing, not setting `RaceScene`. The lobby pointer is already in a register at that moment; it is not re-read from `singleton+0x1E0`. Lobby constructor `0x1884FA0` creates the panels and zeros `+0x74`; the list takes the slot later.
+- Disable the «panel `+0x20` is active» check. Two sites patched to `mov eax, 1` (`B8 01 00 00 00`): `0xEAD7CB` (was `E8 B0 B0 9E 00`) and `0x1673478` (was `E8 03 54 22 00`). Backdrop changes, no buttons.
+- Along with the backdrop open window `0x3F2` and make `+0x20` active. Again only backdrop, or a flash and return to select.
+- Hook at `0x16735F3`: after window `0x3F2` call `0x1A9E080` with the `RaceScene` string (`0x25BC548`), without touching `+0x74`. Client crashed. Function `show_race_page` in `hydra/src/main.rs` still has that hook and is wired nowhere.
+- Write panel `+0x20` into `lobby+0x74` while the snow scene is already on screen. Client treated that as a map change and started loading. Putting the panel back does not cancel the load.
 
-Отладчик. Клиент видит x64dbg и закрывается. Аппаратная точка на 8 байт по `lobby+0x74` не может сработать: адрес кратен 4. Точка на 4 байта, журнал и быстрый пуск адрес команды не дали. Зависания были из-за TLS callback и из-за точки на адресе прошлого процесса. Запись в слот к моменту останова уже завершалась.
+Debugger. The client sees x64dbg and quits. An 8-byte hardware breakpoint on `lobby+0x74` cannot fire: the address is 4-aligned. A 4-byte breakpoint, a log, and a fast start never gave the instruction address. Hangs came from a TLS callback and from a breakpoint on the previous process's address. By the time of the break, the slot write had already finished.
 
-След без отладчика, 28 октября. `hydra trace` ставит пещеру на 12 записей `mov [reg+0x74]` в диапазоне RVA `0x1600000..0x1700000`, в функциях, которые рядом упоминают `+0x10`, `+0x18` или `+0x20`. Все двенадцать записей слот обнуляют, а не ставят `RaceScene`. Пока клиент был жив, ни одна не сработала. Адреса: `0x1631B32`, `0x1631DA8`, `0x163205C`, `0x1632A6D`, `0x1649B99`, `0x1654FA5`, `0x165C3BE`, `0x165EE76`, `0x16CD170`, `0x16CDD6A`, `0x16D0925`, `0x16F855D`. Процесс закрыт, пещер больше нет. Файл `target/trace74.txt` относится к тому запуску.
+Trace without a debugger, 28 October. `hydra trace` plants a code cave on 12 `mov [reg+0x74]` sites in RVA range `0x1600000..0x1700000`, in functions that nearby mention `+0x10`, `+0x18`, or `+0x20`. All twelve writes zero the slot; none set `RaceScene`. While the client lived, none of them fired. Addresses: `0x1631B32`, `0x1631DA8`, `0x163205C`, `0x1632A6D`, `0x1649B99`, `0x1654FA5`, `0x165C3BE`, `0x165EE76`, `0x16CD170`, `0x16CDD6A`, `0x16D0925`, `0x16F855D`. Process closed, caves are gone. File `target/trace74.txt` belongs to that run.
 
-Команды сканера, добавленные для этого разбора: `hydra pages`, `hydra ops`, `hydra trace`.
+Scanner commands added for this dig: `hydra pages`, `hydra ops`, `hydra trace`.
 
-## Как это делают другие
+## How others do it
 
-Публичного описания, как на 115.02 открыть кнопки расы отдельно от фона, нет. Память процесса никто из них не правит.
+No public write-up on how to open race buttons separately from the backdrop on 115.02. None of them patch process memory.
 
-Старые серверы на клиентах 1725, 2117 и 2903 открывают создание пакетами: список, проверка имени, результат создания. Окно там часть лобби того клиента, отдельных `RaceScene` и `CustomizeScene` нет. Разбор P5yl0: https://forum.ragezone.com/threads/tera-emu-2903-togo.1051306/ . Опкоды той эпохи: https://forum.ragezone.com/threads/tera-client-server-opcodes.965120/ .
+Old servers on clients 1725, 2117, and 2903 open create with packets: list, name check, create result. The window there is part of that client's lobby; there are no separate `RaceScene` and `CustomizeScene`. P5yl0 write-up: https://forum.ragezone.com/threads/tera-emu-2903-togo.1051306/ . Opcodes from that era: https://forum.ragezone.com/threads/tera-client-server-opcodes.965120/ .
 
-`tera-data` и карты опкодов — не серверы. `S_CAN_CREATE_USER` там тоже один байт. Моды сидят на живом клиенте, где кнопка сама переключает панель.
+`tera-data` and opcode maps are not servers. `S_CAN_CREATE_USER` there is also one byte. Mods sit on a live client where the button itself switches the panel.
 
-Свежие приватные серверы дописывают поля `S_GET_USER_LIST` (имя, зона, секция, экипировка) и считают создание готовым, когда клиент сам рисует лобби. Пример обсуждения: https://forum.ragezone.com/threads/dev-tera-server-development.1261749/ . Связка «клиент 115.02 против сервера 100.02» упирается в разные опкоды, а не в этот слот панели.
+Fresh private servers pad `S_GET_USER_LIST` fields (name, zone, section, gear) and call create done when the client draws the lobby itself. Example discussion: https://forum.ragezone.com/threads/dev-tera-server-development.1261749/ . The «client 115.02 vs server 100.02» pairing dies on different opcodes, not on this panel slot.
 
-Их рабочая цепочка совпадает с тем, что арбитр уже отвечает: `S_CAN_CREATE_USER`, затем `S_CHECK_USERNAME`, затем `S_CREATE_USER`. На их клиентах кнопки после этого рисует сам клиент. На 115.02 ответ доходит только до `CustomizeScene`.
+Their working chain matches what the arbiter already answers: `S_CAN_CREATE_USER`, then `S_CHECK_USERNAME`, then `S_CREATE_USER`. On their clients the buttons after that are drawn by the client itself. On 115.02 the reply only reaches `CustomizeScene`.
 
-## Чего не делать в следующем заходе
+## What not to do on the next pass
 
-- Не писать `lobby+0x74` вручную. Запись `+0x20` включает загрузку карты.
-- Не вызывать `0x1A9E080` со строкой `RaceScene`.
-- Не перебирать опкоды и не менять байт `S_CAN_CREATE_USER`: обработчик читает именно его.
-- Не цеплять x64dbg: клиент закрывается.
-- Не считать `+0x20` экраном кнопок. Кнопки — панель `+0x18`, vtable `0x26C1398`.
+- Do not write `lobby+0x74` by hand. Writing `+0x20` starts a map load.
+- Do not call `0x1A9E080` with the `RaceScene` string.
+- Do not brute opcodes or change the `S_CAN_CREATE_USER` byte: the handler reads exactly that.
+- Do not attach x64dbg: the client quits.
+- Do not treat `+0x20` as the button screen. Buttons are panel `+0x18`, vtable `0x26C1398`.
 
-Следующий шаг: найти метод объекта `RaceScene`, который делает эту панель активной. Метод `0x1673450` у `CustomizeScene` рисует только фон.
+Next step: find the `RaceScene` object method that makes that panel active. Method `0x1673450` on `CustomizeScene` only draws the backdrop.
 
-## Второй заход, 28 октября
+## Second pass, 28 October
 
-Проверка «панель уже активна» — это `0x1898880`, не `0x1588880`. Тело: `cmp [lobby+0x74], rcx; sete al; ret`. Оба `call`, которые в заметке записаны как `0x1588880`, по байтам `E8` попадают сюда. На живом клиенте, пока открыт список, `lobby+0x74` равен `lobby+0x10` (`SelectScene`, vtable `0x26C1720`).
+The «panel already active» check is `0x1898880`, not `0x1588880`. Body: `cmp [lobby+0x74], rcx; sete al; ret`. Both `call`s recorded in the note as `0x1588880` land here by their `E8` bytes. On the live client, while the list is open, `lobby+0x74` equals `lobby+0x10` (`SelectScene`, vtable `0x26C1720`).
 
-Кнопка «Новый персонаж» — команда Scaleform `ToGame_SelectCharacter_Create`, обработчик `0x1667CC0`. Он закрывает `PopupTutorial` и отправляет пакет из четырёх байт `0xA36A0004` (`C_CAN_CREATE_USER`). Панели он не трогает. Ответ `S_CAN_CREATE_USER` устроен как в заметке: если активен `lobby+0x20`, зовётся `0x1673450`, иначе клиент сам шлёт `C_GET_USER_LIST` (`0xC2CA0004`).
+«New Character» is Scaleform command `ToGame_SelectCharacter_Create`, handler `0x1667CC0`. It closes `PopupTutorial` and sends a four-byte packet `0xA36A0004` (`C_CAN_CREATE_USER`). It does not touch panels. Reply `S_CAN_CREATE_USER` works as in the note: if `lobby+0x20` is active, it calls `0x1673450`, otherwise the client itself sends `C_GET_USER_LIST` (`0xC2CA0004`).
 
-`ToGame_CreateCharacter_Init` — `0x1666960`. Это уже экран создания, его вызывает ролик, а не пакет. Функция смотрит, кто сейчас активен: `lobby+0x58`, затем `+0x50`, затем `CustomizeScene` (`+0x20`, вызов `0x167C240`), иначе слот 9 у `RaceScene` (`0x167C4B0`). Слот 9 сразу выходит, если эта панель не активна. Пока список на экране, вызов Init ничего не показывает.
+`ToGame_CreateCharacter_Init` — `0x1666960`. That is already the create screen; a cutscene calls it, not a packet. The function looks at who is active now: `lobby+0x58`, then `+0x50`, then `CustomizeScene` (`+0x20`, call `0x167C240`), else slot 9 on `RaceScene` (`0x167C4B0`). Slot 9 exits immediately if that panel is not active. While the list is on screen, calling Init shows nothing.
 
-В лобби больше слотов, чем в первой таблице. На живом процессе:
+The lobby has more slots than the first table. On the live process:
 
-| Слот | Vtable |
+| Slot | Vtable |
 |---|---|
 | `+0x50` | `0x254ABC8` |
 | `+0x58` | `0x2890800` |
 
-Записей «взять указатель панели и положить его в `+0x74`» в модуле нет. `hydra copies` нашёл две копии, обе не про лобби. Повтор с отсечением нулевого регистра — ноль попаданий. Через синглтон `+0x3122040` в `lobby+0x74` пишут только ноль: `0x142325A` в функции `0x14231A0` и `0x142E449`. Список при этом на экране, значит указатель попал в слот другой командой. `lea reg, [reg+0x74]` в коде 295 штук, статически выбрать среди них писателя списка нельзя.
+There are no «take a panel pointer and put it in `+0x74`» writes in the module. `hydra copies` found two copies, neither about the lobby. Retry with a zero-register filter — zero hits. Through singleton `+0x3122040` into `lobby+0x74` they only write zero: `0x142325A` in function `0x14231A0` and `0x142E449`. The list is on screen at that point, so the pointer landed in the slot via another instruction. `lea reg, [reg+0x74]` appears 295 times in the code; you cannot statically pick the list writer among them.
 
-Список открывает `0x1667D00`: берёт `lobby+0x10` и зовёт `0x167C890`. Та функция тоже сначала сравнивает слот с собой и при несовпадении выходит.
+The list is opened by `0x1667D00`: takes `lobby+0x10` and calls `0x167C890`. That function also first compares the slot to itself and exits on mismatch.
 
-## Кто пишет активную панель
+## Who writes the active panel
 
-Писатель — не сосед синглтона, поэтому прошлые сканеры его не видели. Очередь и запись разделены.
+The writer is not next to the singleton, so earlier scanners missed it. Queue and write are split.
 
-`0x188A750` получает лобби в `rcx` и следующую панель в `r8`:
+`0x188A750` gets the lobby in `rcx` and the next panel in `r8`:
 
 ```
 movss [rcx+88h], xmm1
@@ -169,14 +169,14 @@ mov dword [rcx+7Ch], 1
 mov [rcx+80h], r8
 ```
 
-`+0x80` — панель, которая станет активной. `+0x7C` — флаг «есть очередь». `+0x88` — задержка в секундах.
+`+0x80` — panel that will become active. `+0x7C` — «queue pending» flag. `+0x88` — delay in seconds.
 
-Тик лобби `0x18B1740` (единственный вызов: `0x1434253`, `rcx = [rbx+1E0h]`). Когда флаг ненулевой, он вычитает кадр из `+0x88`. Как только значение стало меньше нуля:
+Lobby tick `0x18B1740` (only call site: `0x1434253`, `rcx = [rbx+1E0h]`). When the flag is non-zero it subtracts a frame from `+0x88`. Once the value goes below zero:
 
-1. Старой панели зовётся слот vtable `+0x28` (уход).
-2. `mov [lobby+74h], новая` — это и есть запись активного слота, адрес `0x18B17E6`.
-3. Новой панели зовётся слот vtable `+0x20` (вход). У `RaceScene` это `0x16744A0`.
+1. Old panel gets vtable slot `+0x28` (leave).
+2. `mov [lobby+74h], new` — that is the active-slot write, address `0x18B17E6`.
+3. New panel gets vtable slot `+0x20` (enter). For `RaceScene` that is `0x16744A0`.
 
-`RaceScene` (`lobby+0x18`) в эту очередь кладёт `0x1679BF0`. Ей нужна уже активная панель, у списка `+8 == 0`, и ненулевой `SelectScene+0xD8`. Прямые вызовы: `0x1667B30` (`ToGame_SelectCharacter_ClickRollingBanner`), `0x167255C` и `0x1672600` (методы баннера `S1LobbyBanner`), `0xEACE79`. Кнопка «Новый персонаж» (`0x1667CC0`) и ответ `S_CAN_CREATE_USER` сюда не попадают.
+`RaceScene` (`lobby+0x18`) is queued by `0x1679BF0`. It needs an already-active panel, list `+8 == 0`, and a non-zero `SelectScene+0xD8`. Direct callers: `0x1667B30` (`ToGame_SelectCharacter_ClickRollingBanner`), `0x167255C` and `0x1672600` (`S1LobbyBanner` methods), `0xEACE79`. The «New Character» button (`0x1667CC0`) and the `S_CAN_CREATE_USER` reply do not land here.
 
-Проверка на живом клиенте, список был активен. Одноразовый код в тике один раз записал в очередь `lobby+0x18` с задержкой −1. Тик сам переложил указатель в `+0x74`. После этого `+0x74` равен `+0x18`, флаг и очередь снова нули, процесс жив. Слот руками не писался.
+Live-client check, list was active. One-shot code in the tick once wrote `lobby+0x18` into the queue with delay −1. The tick itself moved the pointer into `+0x74`. After that `+0x74` equals `+0x18`, flag and queue are zero again, process still alive. The slot was not written by hand.

@@ -1,13 +1,13 @@
-# 2026-10-29 — Персонажи наконец существуют на сервере
+# 2026-10-29 — Characters finally exist on the server
 
-Итог: arbiter умеет список и создание. `S_GET_USER_LIST` отдаёт живые записи, `C_CREATE_USER` пишет ростер на диск, имя/пол/раса/класс/appearance не теряются между перезапусками.
+Result: arbiter can list and create. `S_GET_USER_LIST` returns live rows, `C_CREATE_USER` writes the roster to disk, name/gender/race/class/appearance survive restarts.
 
-Что под капотом:
-- Разметили опкоды создания и список, собрали энкодеры пакетов.
-- Ростер в JSON, лимит слотов, проверка имени под то, как клиент читает `S_CHECK_USERNAME`.
-- Пол в списке подружили с тем, что ждёт 115.02 (а не с тем, что казалось «логичным»).
+Under the hood:
+- Mapped create and list opcodes, built packet encoders.
+- Roster in JSON, slot limit, name check matching how the client reads `S_CHECK_USERNAME`.
+- Gender in the list wired to what 115.02 expects (not what seemed «logical»).
 
-Известные баги / дальше:
-- На экране кнопка «Новый персонаж» всё ещё вредничала: сервер говорил «можно», а RaceScene не вылезала. Это уже война с панелями, не с JSON.
+Known bugs / next:
+- On screen the «New Character» button still misbehaved: server said «ok», RaceScene never showed. That is a war with panels, not with JSON.
 
 Commit: `add character creation opcodes` → `create and list characters in the arbiter` (`647ab0e`…`4b88772`)

@@ -975,6 +975,7 @@ pub struct SlotCopy {
 pub struct ArgumentStore {
     pub function: u64,
     pub store: u64,
+    #[allow(dead_code)]
     pub base: Register,
     pub source: Register,
 }

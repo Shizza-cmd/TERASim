@@ -1,12 +1,12 @@
-# 2026-10-22 — Репа оживает под Live-115.02
+# 2026-10-22 — Repo comes alive for Live-115.02
 
-Итог: TERASim перестал быть пустым README. Цель зафиксирована — открытый сервер под клиент **115.02 / protocol 387463**, без чужих сливов в git. Первым делом полезли в то, без чего сеть мёртвая: как клиент крутит ключи шифрования.
+Result: TERASim stopped being an empty README. Goal locked in — an open server for client **115.02 / protocol 387463**, no foreign dumps in git. First dive was into the thing without which the network is dead: how the client spins encryption keys.
 
-Что под капотом:
-- Инициализация репо, лицензия, публичный каркас.
-- Реверс вокруг handshake и `tera_crypt` — без этого дальше только красивые опкоды в вакууме.
+Under the hood:
+- Repo init, license, public skeleton.
+- Reverse around handshake and `tera_crypt` — without that, you only get pretty opcodes in a vacuum.
 
-Известные баги / дальше:
-- Логин-сервера ещё нет. Пока это раскопки, а не «зайди в игру».
+Known bugs / next:
+- No login server yet. This is digging, not «enter the game».
 
 Commit: `init` (`35e8bec`), `update readme and license` (`25b13a2`)

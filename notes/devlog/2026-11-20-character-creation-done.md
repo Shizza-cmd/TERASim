@@ -1,12 +1,12 @@
-# 2026-11-20 — Создание персонажа на 115.02 закрыто
+# 2026-11-20 — Character creation on 115.02 closed
 
-Итог: цепочка «Новый персонаж → раса/класс/имя → создание → обратно в список» живая. Персонаж сохраняется, модель после возврата не зависает в вечной загрузке, пол и имя в витрине выглядят как надо.
+Result: the chain «New Character → race/class/name → create → back to list» is alive. Character persists, model after return does not stick in eternal loading, gender and name in the showcase look right.
 
-Что под капотом:
-- Допилили ответы после `C_CREATE_USER`, байты имени/пола в списке, возврат с RaceScene.
-- Держим `hold_list`, чтобы серверный «можно создать» не отстреливал игрока обратно в SelectScene посреди клика.
+Under the hood:
+- Finished replies after `C_CREATE_USER`, name/gender bytes in the list, return from RaceScene.
+- Hold `hold_list` so the server's «can create» does not shoot the player back into SelectScene mid-click.
 
-Известные баги / дальше:
-- Вход в мир ещё не пробит — следующий фронт это `C_SELECT_USER`, а не ещё один круг вокруг RaceScene.
+Known bugs / next:
+- Entering the world is not punched through yet — next front is `C_SELECT_USER`, not another lap around RaceScene.
 
 Commit: `finish character creation on the 115.02 client` (`123130c`)

@@ -10,209 +10,226 @@
 <!-- file: README.md -->
 <pre class="md"># Devlog
 
-Журнал побед, шагов и честных тупиков по TERASim. Одна запись — одно движение вперёд.
+A journal of wins, steps, and honest dead ends on TERASim. One entry — one move forward.
 
-## Формат файла
+## File format
 
 `notes/devlog/YYYY-MM-DD-slug.md`
 
 ```md
-# YYYY-MM-DD — живой заголовок (клиент / протокол)
+# YYYY-MM-DD — living headline (client / protocol)
 
-Итог: что игрок или протокол реально получили. Фактами, без отчёта.
+Result: what the player or protocol actually got. Facts, not a status report.
 
-Что под капотом:
+Under the hood:
 - …
 
-Известные баги / дальше:
+Known bugs / next:
 - …
 
-Commit: subject или hash
+Commit: subject or hash
 ```
 
-## Голос
+## Voice
 
-1. Без рубрик «Доказательство» и «Как проверили». Результат — обычным текстом.
-2. Не пережёвывать одну мысль дважды разными словами.
-3. Активные глаголы: расковыряли, подружили, пробили, починили — не канцелярит.
-4. Баги обыгрывать честно и смешно, если есть чем («провал в бездну под текстуры», а не «некорректные координаты»).
+1. No «Proof» or «How we verified» sections. State the result in plain text.
+2. Do not chew the same idea twice in different words.
+3. Active verbs: dug into, wired up, punched through, fixed — not bureaucratic fluff.
+4. Play bugs honest and funny when you can («fell through the floor under the textures», not «incorrect coordinates»).
 
-Без упоминания IDE и агентов.
+No mentioning IDEs or agents.
 
-## Записи
+## Entries
 
-| Дата | Файл | Итог |
-|------|------|------|
-| 2026-10-22 | [project-born](2026-10-22-project-born.md) | Репа и цель 115.02 |
-| 2026-10-26 | [arbiter-login](2026-10-26-arbiter-login.md) | Локальный логин до лобби |
-| 2026-10-29 | [hydra](2026-10-29-hydra.md) | Сканер живого клиента |
-| 2026-10-29 | [characters](2026-10-29-characters.md) | Список и создание на сервере |
-| 2026-10-29 | [lobby-patch](2026-10-29-lobby-patch.md) | RaceScene через патч лаунчера |
-| 2026-11-20 | [character-creation-done](2026-11-20-character-creation-done.md) | Создание персонажа закрыто |
-| 2026-11-20 | [smoke](2026-11-20-smoke.md) | Live smoke-сценарии |
-| 2026-11-20 | [select-user](2026-11-20-select-user.md) | Выход из SelectScene |
-| 2026-12-09 | [enter-world](2026-12-09-enter-world.md) | Первый вход в GameScene |
-| 2026-12-09 | [on-the-ground](2026-12-09-on-the-ground.md) | Земля, полоски и удар с кнопки |
+| Date | File | Result |
+|------|------|--------|
+| 2026-10-22 | [project-born](2026-10-22-project-born.md) | Repo and target 115.02 |
+| 2026-10-26 | [arbiter-login](2026-10-26-arbiter-login.md) | Local login through to lobby |
+| 2026-10-29 | [hydra](2026-10-29-hydra.md) | Live client scanner |
+| 2026-10-29 | [characters](2026-10-29-characters.md) | List and create on the server |
+| 2026-10-29 | [lobby-patch](2026-10-29-lobby-patch.md) | RaceScene via launcher patch |
+| 2026-11-20 | [character-creation-done](2026-11-20-character-creation-done.md) | Character creation closed |
+| 2026-11-20 | [smoke](2026-11-20-smoke.md) | Live smoke scenarios |
+| 2026-11-20 | [select-user](2026-11-20-select-user.md) | Exit from SelectScene |
+| 2026-12-09 | [enter-world](2026-12-09-enter-world.md) | First entry into GameScene |
+| 2026-12-09 | [on-the-ground](2026-12-09-on-the-ground.md) | Ground, bars, and a hotbar swing |
+| 2026-12-09 | [walk-jump](2026-12-09-walk-jump.md) | `C_PLAYER_LOCATION` parse + `S_USER_LOCATION` echo |
 </pre>
 <hr/>
 <!-- file: 2026-10-22-project-born.md -->
-<pre class="md"># 2026-10-22 — Репа оживает под Live-115.02
+<pre class="md"># 2026-10-22 — Repo comes alive for Live-115.02
 
-Итог: TERASim перестал быть пустым README. Цель зафиксирована — открытый сервер под клиент **115.02 / protocol 387463**, без чужих сливов в git. Первым делом полезли в то, без чего сеть мёртвая: как клиент крутит ключи шифрования.
+Result: TERASim stopped being an empty README. Goal locked in — an open server for client **115.02 / protocol 387463**, no foreign dumps in git. First dive was into the thing without which the network is dead: how the client spins encryption keys.
 
-Что под капотом:
-- Инициализация репо, лицензия, публичный каркас.
-- Реверс вокруг handshake и `tera_crypt` — без этого дальше только красивые опкоды в вакууме.
+Under the hood:
+- Repo init, license, public skeleton.
+- Reverse around handshake and `tera_crypt` — without that, you only get pretty opcodes in a vacuum.
 
-Известные баги / дальше:
-- Логин-сервера ещё нет. Пока это раскопки, а не «зайди в игру».
+Known bugs / next:
+- No login server yet. This is digging, not «enter the game».
 
 Commit: `init` (`35e8bec`), `update readme and license` (`25b13a2`)
 </pre>
 <hr/>
 <!-- file: 2026-10-26-arbiter-login.md -->
-<pre class="md"># 2026-10-26 — Арбитр пускает в лобби
+<pre class="md"># 2026-10-26 — Arbiter lets you into the lobby
 
-Итог: подняли свой логин. Клиент стучится на локальный arbiter, проходит check version / login arbiter, получает билет и доезжает до списка персонажей (пока пустого, но уже «нашего»).
+Result: stood up our own login. Client hits the local arbiter, passes check version / login arbiter, gets a ticket, and lands on the character list (empty for now, but already «ours»).
 
-Что под капотом:
-- `tera-arbiter` на `:7801`, раздача тикетов на `:17802`.
-- Рукопожатие ключей, шифр потока, ответы `S_CHECK_VERSION` / `S_LOGIN_ARBITER` / account info.
-- Makefile (`make arbiter` / `serve` / `stop`) — чтобы не охотиться за процессами руками.
+Under the hood:
+- `tera-arbiter` on `:7801`, ticket handout on `:17802`.
+- Key handshake, stream cipher, replies `S_CHECK_VERSION` / `S_LOGIN_ARBITER` / account info.
+- Makefile (`make arbiter` / `serve` / `stop`) — so we are not hunting processes by hand.
 
-Известные баги / дальше:
-- Персонажей ещё нет: лобби встречает тишиной вместо витрины аватаров.
-- Старый arbiter любил оставаться зомби на порту — позже прикрутили убийство предыдущего инстанса.
+Known bugs / next:
+- No characters yet: lobby greets you with silence instead of an avatar showcase.
+- Old arbiter loved to linger as a zombie on the port — later we bolted on killing the previous instance.
 
-Commit: `add arbiter login server` (`d7d62a0`), позже `stop the previous arbiter before starting it` (`a233cbe`)
+Commit: `add arbiter login server` (`d7d62a0`), later `stop the previous arbiter before starting it` (`a233cbe`)
 </pre>
 <hr/>
 <!-- file: 2026-10-29-hydra.md -->
-<pre class="md"># 2026-10-29 — Hydra кусает живой TERA.exe
+<pre class="md"># 2026-10-29 — Hydra bites live TERA.exe
 
-Итог: появился сканер по распакованному клиенту. Больше не гадаем по форумным defs вслепую — читаем таблицу хендлеров, ищем опкоды, смотрим, кто дергает панели лобби.
+Result: got a scanner for the unpacked client. No more blind guessing from forum defs — we read the handler table, hunt opcodes, watch who flips lobby panels.
 
-Что под капотом:
-- Крейт `hydra`: `handlers`, `scan`, `ops`, `trace`, `pages` и компания.
-- Точка опоры — таблица по `+0x3122060` и синглтон лобби `+0x3122040`.
+Under the hood:
+- Crate `hydra`: `handlers`, `scan`, `ops`, `trace`, `pages` and company.
+- Anchor points — table at `+0x3122060` and lobby singleton `+0x3122040`.
 
-Известные баги / дальше:
-- Команды с «удобным» `--opcode` местами врут: часть подкоманд всё ещё смотрит в зашитый список лобби. Для произвольного опкода иногда проще ткнуть RVA напрямую.
+Known bugs / next:
+- Commands with a «convenient» `--opcode` lie in places: some subcommands still look at a hardwired lobby list. For an arbitrary opcode it is sometimes easier to poke the RVA directly.
 
 Commit: `add hydra scanner` (`e38dd87`)
 </pre>
 <hr/>
 <!-- file: 2026-10-29-characters.md -->
-<pre class="md"># 2026-10-29 — Персонажи наконец существуют на сервере
+<pre class="md"># 2026-10-29 — Characters finally exist on the server
 
-Итог: arbiter умеет список и создание. `S_GET_USER_LIST` отдаёт живые записи, `C_CREATE_USER` пишет ростер на диск, имя/пол/раса/класс/appearance не теряются между перезапусками.
+Result: arbiter can list and create. `S_GET_USER_LIST` returns live rows, `C_CREATE_USER` writes the roster to disk, name/gender/race/class/appearance survive restarts.
 
-Что под капотом:
-- Разметили опкоды создания и список, собрали энкодеры пакетов.
-- Ростер в JSON, лимит слотов, проверка имени под то, как клиент читает `S_CHECK_USERNAME`.
-- Пол в списке подружили с тем, что ждёт 115.02 (а не с тем, что казалось «логичным»).
+Under the hood:
+- Mapped create and list opcodes, built packet encoders.
+- Roster in JSON, slot limit, name check matching how the client reads `S_CHECK_USERNAME`.
+- Gender in the list wired to what 115.02 expects (not what seemed «logical»).
 
-Известные баги / дальше:
-- На экране кнопка «Новый персонаж» всё ещё вредничала: сервер говорил «можно», а RaceScene не вылезала. Это уже война с панелями, не с JSON.
+Known bugs / next:
+- On screen the «New Character» button still misbehaved: server said «ok», RaceScene never showed. That is a war with panels, not with JSON.
 
 Commit: `add character creation opcodes` → `create and list characters in the arbiter` (`647ab0e`…`4b88772`)
 </pre>
 <hr/>
 <!-- file: 2026-10-29-lobby-patch.md -->
-<pre class="md"># 2026-10-29 — Лаунчер насильно открывает RaceScene
+<pre class="md"># 2026-10-29 — Launcher forces RaceScene open
 
-Итог: пробили стену, о которую бились дни. Кнопка «Новый персонаж» сама по себе экран расы не открывает — она шлёт `C_CAN_CREATE_USER`, а клиент при активном SelectScene снова просит список. Лаунчер после старта патчит процесс и сам ставит RaceScene в очередь панелей. Кнопки расы наконец появляются.
+Result: punched through the wall we had been beating on for days. The «New Character» button by itself does not open the race screen — it sends `C_CAN_CREATE_USER`, and with SelectScene active the client asks for the list again. After start the launcher patches the process and itself queues RaceScene into the panel queue. Race buttons finally show up.
 
-Что под капотом:
-- Патч из `tera-launcher`: tick/button stubs, пещера под живой `TERA.exe`.
-- Расковыряли лобби: SelectScene / RaceScene / CustomizeScene — это три разных зверя, а не одна «панель создания».
-- Заметка `notes/character-creation.md` — могильник ложных троп (хуки, которые роняли клиент, следы по `+0x74`, которые только обнуляли слот).
+Under the hood:
+- Patch from `tera-launcher`: tick/button stubs, code cave under live `TERA.exe`.
+- Dug into the lobby: SelectScene / RaceScene / CustomizeScene — three different beasts, not one «create panel».
+- Note `notes/character-creation.md` — graveyard of false trails (hooks that crashed the client, `+0x74` traces that only zeroed the slot).
 
-Известные баги / дальше:
-- Патч не встаёт на уже открытый процесс — только свежий запуск через лаунчер.
-- После создания ещё предстояло нормально вернуть модель в список без вечной «загрузки».
+Known bugs / next:
+- Patch does not attach to an already-open process — only a fresh launch through the launcher.
+- After create we still had to get the model back into the list without an eternal «loading».
 
 Commit: `patch the client from the launcher` (`8f53980`), `note character creation panels` (`0bfd172`), `build the launcher into the project root` (`ba0b319`)
 </pre>
 <hr/>
 <!-- file: 2026-11-20-character-creation-done.md -->
-<pre class="md"># 2026-11-20 — Создание персонажа на 115.02 закрыто
+<pre class="md"># 2026-11-20 — Character creation on 115.02 closed
 
-Итог: цепочка «Новый персонаж → раса/класс/имя → создание → обратно в список» живая. Персонаж сохраняется, модель после возврата не зависает в вечной загрузке, пол и имя в витрине выглядят как надо.
+Result: the chain «New Character → race/class/name → create → back to list» is alive. Character persists, model after return does not stick in eternal loading, gender and name in the showcase look right.
 
-Что под капотом:
-- Допилили ответы после `C_CREATE_USER`, байты имени/пола в списке, возврат с RaceScene.
-- Держим `hold_list`, чтобы серверный «можно создать» не отстреливал игрока обратно в SelectScene посреди клика.
+Under the hood:
+- Finished replies after `C_CREATE_USER`, name/gender bytes in the list, return from RaceScene.
+- Hold `hold_list` so the server&#x27;s «can create» does not shoot the player back into SelectScene mid-click.
 
-Известные баги / дальше:
-- Вход в мир ещё не пробит — следующий фронт это `C_SELECT_USER`, а не ещё один круг вокруг RaceScene.
+Known bugs / next:
+- Entering the world is not punched through yet — next front is `C_SELECT_USER`, not another lap around RaceScene.
 
 Commit: `finish character creation on the 115.02 client` (`123130c`)
 </pre>
 <hr/>
 <!-- file: 2026-11-20-smoke.md -->
-<pre class="md"># 2026-11-20 — Smoke без скриншотов и без няньки
+<pre class="md"># 2026-11-20 — Smoke without screenshots and without a babysitter
 
-Итог: живой клиент гоняется сценариями из JSON. Успех меряем панелями лобби и флагами патча, а не «посмотри, похоже ли на правду». `make smoke` поднимает arbiter, стартует TERA и гонит шаги вроде lobby-create / lobby-enter.
+Result: the live client is driven by JSON scenarios. Success is measured by lobby panels and patch flags, not «look, does it seem true». `make smoke` brings up arbiter, starts TERA, and runs steps like lobby-create / lobby-enter.
 
-Что под капотом:
+Under the hood:
 - `launcher --smoke scenarios/….json`: wait_panel, request_create, request_start_game.
-- Окна стараемся не тыкать пользователю в лицо (свёртка; виртуальные столы на этой сборке Windows оказалась ямой).
+- We try not to shove windows in the user&#x27;s face (minimize; virtual desktops on this Windows build turned out to be a pit).
 
-Известные баги / дальше:
-- Чужой процесс на другой virtual desktop через обычный API не переезжает — Access Denied и сломанный Internal COM. Пока живём со свёрткой на текущем столе.
-- Scaleform StartGame на 115.02 без нормальных xref — для enter шлём `C_SELECT_USER` сами через send клиента.
+Known bugs / next:
+- A foreign process on another virtual desktop will not move through the normal API — Access Denied and a broken Internal COM. For now we live with minimize on the current desktop.
+- Scaleform StartGame on 115.02 has no clean xrefs — for enter we send `C_SELECT_USER` ourselves through the client send.
 
 Commit: `add live-client smoke scenarios without screenshots` (`9318c86`)
 </pre>
 <hr/>
 <!-- file: 2026-11-20-select-user.md -->
-<pre class="md"># 2026-11-20 — SelectScene наконец отпускает
+<pre class="md"># 2026-11-20 — SelectScene finally lets go
 
-Итог: smoke `lobby-enter` зелёный. Клиент шлёт `C_SELECT_USER`, arbiter отвечает `S_SELECT_USER` + заглушка `S_LOAD_TOPO`, панель выбора персонажа снимается. Это ещё не мир — но из лобби уже выпихивает.
+Result: smoke `lobby-enter` is green. Client sends `C_SELECT_USER`, arbiter replies `S_SELECT_USER` + stub `S_LOAD_TOPO`, character-select panel drops. This is not the world yet — but it already kicks you out of the lobby.
 
-Что под капотом:
-- Разбор `C_SELECT_USER` / `S_SELECT_USER`, минимальный `S_LOAD_TOPO`.
-- В smoke обход мёртвого StartGame: прямой send `C_SELECT_USER` на id персонажа.
+Under the hood:
+- Parse of `C_SELECT_USER` / `S_SELECT_USER`, minimal `S_LOAD_TOPO`.
+- In smoke, bypass dead StartGame: direct send of `C_SELECT_USER` for the character id.
 
-Известные баги / дальше:
-- Без полного `S_LOGIN` клиент уходит с лобби и крутит загрузку в никуда. Настоящий пробой мира — следующая глава.
+Known bugs / next:
+- Without a full `S_LOGIN` the client leaves the lobby and spins loading into nowhere. Real world breakthrough is the next chapter.
 
 Commit: `enter world from smoke via C_SELECT_USER` (`4acbba5`)
 </pre>
 <hr/>
 <!-- file: 2026-12-09-enter-world.md -->
-<pre class="md"># 2026-12-09 — Первый вход в игровой мир (115.02 / 387463)
+<pre class="md"># 2026-12-09 — First entry into the game world (115.02 / 387463)
 
-Итог: успешный переход из лобби в GameScene. Загрузка дошла до 100%, HUD и чат на месте, персонаж 1-го уровня уже в мире. В логах чисто проходит связка `C_LOAD_TOPO_FIN` → `S_SPAWN_ME`.
+Result: successful transition from lobby into GameScene. Loading hit 100%, HUD and chat are there, a level-1 character is already in the world. Logs cleanly pass the chain `C_LOAD_TOPO_FIN` → `S_SPAWN_ME`.
 
-Что под капотом:
-- Сдампили таблицу хендлеров (`protocol/handlers-387463.txt`).
-- Расковыряли `S_LOGIN` по хендлеру `0xe14cc0` (база от `S_LOGIN.14` + хвост под 115.02).
-- Подружили базовый флоу входа: `S_SELECT_USER` → `S_LOGIN` → `S_LOAD_TOPO`, а по готовности клиента (`C_LOAD_TOPO_FIN`) отдаём `S_SPAWN_ME`.
+Under the hood:
+- Dumped the handler table (`protocol/handlers-387463.txt`).
+- Dug into `S_LOGIN` via handler `0xe14cc0` (base from `S_LOGIN.14` + 115.02 tail).
+- Wired the basic enter flow: `S_SELECT_USER` → `S_LOGIN` → `S_LOAD_TOPO`, and when the client is ready (`C_LOAD_TOPO_FIN`) we hand out `S_SPAWN_ME`.
 
-Известные баги (план на следующий спринт):
-- Провал в бездну под текстуры: спавн в `0, 0, 0` под мешем зоны `7001` — нужны живые стартовые координаты.
-- Сломанный HUD: HP/MP показывают `NaN%` — нужен `S_PLAYER_STAT_UPDATE`.
+Known bugs (plan for the next sprint):
+- Fell through the floor under the textures: spawn at `0, 0, 0` under zone `7001` mesh — need live start coordinates.
+- Broken HUD: HP/MP show `NaN%` — need `S_PLAYER_STAT_UPDATE`.
 
 Commit: `enter the world via S_LOGIN and S_SPAWN_ME` (`b024883`)
 </pre>
 <hr/>
 <!-- file: 2026-12-09-on-the-ground.md -->
-<pre class="md"># 2026-12-09 — Ноги на Аркадии, полоски живые, кнопки бьют
+<pre class="md"># 2026-12-09 — Feet on Arcadia, bars alive, buttons hit
 
-Итог: персонаж стоит на земле зоны 7001, полоски HP/MP/RE показывают числа, клик по кнопке умения играет удар.
+Result: character stands on zone 7001 ground, HP/MP/RE bars show numbers, clicking a skill button plays a swing.
 
-Что под капотом:
-- Стартовая точка — recall `SER_POS` из датацентра 115.02: `88029.71, -5677.01, 1072.84`. Её получают и `S_LOAD_TOPO`, и `S_SPAWN_ME`.
-- `S_PLAYER_STAT_UPDATE` заполняет `hp/maxHp`, `mp/maxMp` и `stamina/staminaMax`. Ноль в максимуме рисовал `NaN` и отвергал удар из-за нехватки HP и RE.
-- `S_SKILL_LIST` отдаёт умения первого ранга шаблона персонажа из датацентра, все с `active=1`.
-- Клик уходит как `C_START_SKILL` или `C_START_INSTANCE_SKILL`. Сервер отвечает `S_ACTION_STAGE` и через 700 мс отпускает персонажа `S_ACTION_END`.
+Under the hood:
+- Start point — recall `SER_POS` from the 115.02 datacenter: `88029.71, -5677.01, 1072.84`. Both `S_LOAD_TOPO` and `S_SPAWN_ME` get it.
+- `S_PLAYER_STAT_UPDATE` fills `hp/maxHp`, `mp/maxMp`, and `stamina/staminaMax`. Zero in the max drew `NaN` and rejected the swing for lack of HP and RE.
+- `S_SKILL_LIST` returns first-rank skills from the character template in the datacenter, all with `active=1`.
+- Click leaves as `C_START_SKILL` or `C_START_INSTANCE_SKILL`. Server replies `S_ACTION_STAGE` and after 700 ms releases the character with `S_ACTION_END`.
 
-Известные баги / дальше:
-- Прыжок пробелом по-прежнему не взлетает. Это движение клиента, не умение из списка.
+Known bugs / next:
+- Spacebar jump still will not take off. That is client movement, not a skill from the list.
 
 Commit: `stand on Arcadia and play a hotbar swing`
+</pre>
+<hr/>
+<!-- file: 2026-12-09-walk-jump.md -->
+<pre class="md"># 2026-12-09 — Walk and jump reports reach the server
+
+Result: arbiter no longer ignores `C_PLAYER_LOCATION`. On Arcadia it parses the live 43-byte layout, keeps the body pose, and echoes `S_USER_LOCATION` so the client handler can apply the same point. Spawn still stands on the `SER_POS` start; a hotbar swing still owns its own action xyz until `S_ACTION_END`.
+
+Under the hood:
+- Hydra against unpacked `TERA.exe`: builder `0xeeb4a7` / stores length `0x2B` for opcode `50765`; handler `0xe94550` and builder `0xef7f5c` (length `0x31`) for opcode `42667`.
+- Note `notes/c-player-location.md` plus defs under `protocol/defs/`.
+- Session tracks a body pose seeded by `S_SPAWN_ME`, updated by every location report. Echo is skipped only while a swing is pending so walk does not fight the skill stage.
+
+Known bugs / next:
+- Live WASD / Space on the Gameforge client still needs a human eye on Arcadia after restarting arbiter with this build. Do not treat README as green until that pass.
+
+Commit: (uncommitted)
 </pre>
 </body>
 </html>

@@ -148,35 +148,35 @@ fn run_step(config: &Config, state: &mut RunState, step: &Step) -> Result<(), St
             Ok(())
         }
         Step::WaitPanel { panel, timeout_s } => {
-            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            let armed = state.armed.as_ref().ok_or("no patched client")?;
             armed.wait_panel((*panel).into(), Duration::from_secs(*timeout_s))
         }
         Step::RequestCreate => {
-            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            let armed = state.armed.as_ref().ok_or("no patched client")?;
             armed.request_create()
         }
         Step::WaitCreateConsumed { timeout_s } => {
-            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            let armed = state.armed.as_ref().ok_or("no patched client")?;
             let deadline = Instant::now() + Duration::from_secs(*timeout_s);
             loop {
                 if !armed.create_pending()? {
                     return Ok(());
                 }
                 if Instant::now() >= deadline {
-                    return Err("флаг создания не сбросился".into());
+                    return Err("create flag did not clear".into());
                 }
                 thread::sleep(Duration::from_millis(50));
             }
         }
         Step::RequestStartGame => {
-            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            let armed = state.armed.as_ref().ok_or("no patched client")?;
             // Scaleform StartGame has no code xrefs on 115.02; send C_SELECT_USER ourselves.
             armed.request_select_user(1)?;
             println!("sent C_SELECT_USER id=1");
             Ok(())
         }
         Step::WaitPanelGone { panel, timeout_s } => {
-            let armed = state.armed.as_ref().ok_or("нет пропатченного клиента")?;
+            let armed = state.armed.as_ref().ok_or("no patched client")?;
             armed.wait_panel_gone((*panel).into(), Duration::from_secs(*timeout_s))
         }
         Step::Sleep { ms } => {
@@ -208,7 +208,7 @@ fn ensure_arbiter(game_port: u16, ticket_port: u16) -> Result<(), String> {
         thread::sleep(Duration::from_millis(100));
     }
     Err(format!(
-        "arbiter не слушает {game_port}/{ticket_port} после make serve"
+        "arbiter is not listening on {game_port}/{ticket_port} after make serve"
     ))
 }
 
@@ -216,7 +216,7 @@ fn launch_and_arm(config: &Config, timeout: Duration) -> Result<Armed, String> {
     let exe = if config.client_exe.is_file() {
         config.client_exe.clone()
     } else {
-        return Err(format!("нет client_exe {}", config.client_exe.display()));
+        return Err(format!("no client_exe {}", config.client_exe.display()));
     };
     let root = client_root_from_exe(&exe);
     display::apply(

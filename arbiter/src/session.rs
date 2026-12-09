@@ -10,11 +10,12 @@ use crate::crypt::Cipher;
 use crate::opcode::Opcodes;
 use crate::packets::{
     self, contains_version, frame, game_id, next_frame, parse_create_user, parse_login,
-    parse_select_user, parse_username, s_account_package_list, s_action_end, s_action_stage,
-    s_can_create_user, s_check_username, s_check_version, s_create_user, s_get_user_list,
-    s_load_client_account_setting, s_load_topo, s_loading_screen, s_login, s_login_account_info,
-    s_login_arbiter, s_player_stat_update, s_select_user, s_skill_list, s_spawn_me, template_id,
-    ticket_matches, LoginUser, StartSkill, Take, UserListEntry,
+    parse_player_location, parse_select_user, parse_username, s_account_package_list,
+    s_action_end, s_action_stage, s_can_create_user, s_check_username, s_check_version,
+    s_create_user, s_get_user_list, s_load_client_account_setting, s_load_topo, s_loading_screen,
+    s_login, s_login_account_info, s_login_arbiter, s_player_stat_update, s_select_user,
+    s_skill_list, s_spawn_me, template_id, ticket_matches, LoginUser, StartSkill,
+    Take, UserListEntry,
 };
 use crate::starter_skills::starter_skills;
 use crate::tickets::Tickets;
@@ -35,6 +36,27 @@ const SWING: Duration = Duration::from_millis(700);
 struct Swing {
     until: Instant,
     end: Vec<u8>,
+}
+
+/// Server-side body pose. Spawn packets seed it; `C_PLAYER_LOCATION` updates it.
+/// Skill action packets keep their own client-reported xyz and must not be
+/// rewritten from this pose mid-swing.
+struct Body {
+    x: f32,
+    y: f32,
+    z: f32,
+    w: i16,
+}
+
+impl Body {
+    fn at_start() -> Self {
+        Self {
+            x: START_X,
+            y: START_Y,
+            z: START_Z,
+            w: 0,
+        }
+    }
 }
 
 pub fn handle(
@@ -86,6 +108,7 @@ fn session(
     let mut arm_probe = false;
     let mut hold_list = false;
     let mut swing: Option<Swing> = None;
+    let mut body = Body::at_start();
 
     loop {
         loop {
@@ -112,6 +135,7 @@ fn session(
                         &mut arm_probe,
                         &mut hold_list,
                         &mut swing,
+                        &mut body,
                     )?;
                 }
             }
@@ -181,6 +205,7 @@ fn dispatch(
     arm_probe: &mut bool,
     hold_list: &mut bool,
     swing: &mut Option<Swing>,
+    body: &mut Body,
 ) -> Result<(), String> {
     let opcode = u16::from_le_bytes([packet[2], packet[3]]);
     let name = opcodes.name(opcode);
@@ -189,10 +214,10 @@ fn dispatch(
 
     if name == "C_CHECK_VERSION" {
         if contains_version(packet) {
-            println!("C_CHECK_VERSION protocol {}", packets::PROTOCOL_VERSION);
+            println!("protocol {}", packets::PROTOCOL_VERSION);
         } else {
             println!(
-                "C_CHECK_VERSION layout does not contain {}",
+                "layout does not contain {}",
                 packets::PROTOCOL_VERSION
             );
             println!("payload {}", hex(&packet[4..]));
@@ -310,11 +335,12 @@ fn dispatch(
 
     if account.is_some() && name == "C_LOAD_TOPO_FIN" {
         let id = selected.unwrap_or(1);
+        *body = Body::at_start();
         if let Some(opcode) = opcodes.code("S_SPAWN_ME") {
             send(
                 stream,
                 cipher,
-                &s_spawn_me(opcode, game_id(id), START_X, START_Y, START_Z, 0),
+                &s_spawn_me(opcode, game_id(id), body.x, body.y, body.z, body.w),
             )?;
             println!("load topo fin -> S_SPAWN_ME id={id}");
         } else {
@@ -343,6 +369,9 @@ fn dispatch(
         return Ok(());
     }
 
+    // Both hotbar and aimed-shot starts share one swing path (`start_skill`).
+    // Action stage/end keep the skill packet's own xyz — not `body` — so a
+    // walk echo cannot yank the character mid-swing.
     if name == "C_START_SKILL" || name == "C_START_INSTANCE_SKILL" {
         let parsed = if name == "C_START_SKILL" {
             packets::parse_start_skill(packet)
@@ -358,6 +387,43 @@ fn dispatch(
                 }
             }
             start_skill(stream, cipher, opcodes, player_id, &skill, swing)?;
+        }
+        return Ok(());
+    }
+
+    // Walk / jump report. Always keep `body`. Do not echo `S_USER_LOCATION`
+    // for the local player: ground kinds (0 / 7) are client-predicted (echo
+    // cancels WASD), and kind 5 arrives already mid-air — echoing it restarts
+    // the jump apply at `0xe78de0` and bucks the camera on landing. Peers will
+    // need a separate broadcast path later. Still hold updates during a swing
+    // only for logging clarity; pose always refreshes.
+    if name == "C_PLAYER_LOCATION" {
+        if let Some(loc) = parse_player_location(packet) {
+            body.x = loc.x;
+            body.y = loc.y;
+            body.z = loc.z;
+            body.w = loc.w;
+            if swing.is_some() {
+                println!(
+                    "player loc kind={} (during swing) ({:.1},{:.1},{:.1})",
+                    loc.kind, loc.x, loc.y, loc.z
+                );
+            } else {
+                println!(
+                    "player loc kind={} speed={} time={} ({:.1},{:.1},{:.1})->({:.1},{:.1},{:.1})",
+                    loc.kind,
+                    loc.speed,
+                    loc.time,
+                    loc.x,
+                    loc.y,
+                    loc.z,
+                    loc.dest_x,
+                    loc.dest_y,
+                    loc.dest_z
+                );
+            }
+        } else {
+            println!("player loc (short frame bytes={})", packet.len());
         }
         return Ok(());
     }
@@ -442,13 +508,12 @@ fn create_character(
     match characters.create(account, draft) {
         Ok(character) => {
             println!(
-                "created {} id={} race={} class={} gender={}",
+                "created {} id={} race={} class={} gender={}, waiting for list",
                 character.name, character.id, character.race, character.class_id, character.gender
             );
             if opcodes.code("S_CREATE_USER").is_some() {
                 reply_bool(stream, cipher, opcodes, "S_CREATE_USER", true)?;
             }
-            println!("saved {}, waiting for the character list", character.name);
         }
         Err(reason) => {
             println!("create user rejected: {reason:?}");

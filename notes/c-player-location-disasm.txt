@@ -1,0 +1,110 @@
+﻿# C_PLAYER_LOCATION builder @ RVA 0xeeb4a7 (opcode 50765), client 115.02
+# Packet length 0x2B (43). Global scratch at image+0x31BEF90.
+
+# S_USER_LOCATION handler @ RVA 0xe94550 (opcode 42667)
+# Reads: +4 gameId, +0x0C..+0x14 xyz, +0x18/+0x1A/+0x1C words,
+# +0x1E..+0x26 dest xyz, +0x2A type, +0x2E byte.
+# Client builder length 0x31 (49) at RVA 0xef7f5c.
+imm eeb4d5
+  7ff69e5bb4a7  lea rax,[rel 7FF6A08BEF90h]
+  7ff69e5bb4ae  mov [rcx],rax
+  7ff69e5bb4b1  mov r11,rcx
+  7ff69e5bb4b4  mov [rcx+8],rax
+  7ff69e5bb4b8  movzx r10d,r9w
+  7ff69e5bb4bc  xor eax,eax
+  7ff69e5bb4be  mov [rel 7FF6A08BEF90h],ax
+  7ff69e5bb4c5  mov rax,[rcx+8]
+  7ff69e5bb4c9  movzx r9d,word [rax]
+  7ff69e5bb4cd  mov rax,[rcx]
+  7ff69e5bb4d0  mov [r9+rax],r9w
+> 7ff69e5bb4d5  mov r9d,0C64Dh  ; 50765
+  7ff69e5bb4db  mov rax,[rcx+8]
+  7ff69e5bb4df  add word [rax],2  ; 2
+  7ff69e5bb4e3  mov rax,[rcx+8]
+  7ff69e5bb4e7  movzx ecx,word [rax]
+  7ff69e5bb4ea  mov rax,[r11]
+  7ff69e5bb4ed  mov [rcx+rax],r9w
+  7ff69e5bb4f2  mov rax,[r11+8]
+  7ff69e5bb4f6  add word [rax],2  ; 2
+  7ff69e5bb4fa  movss xmm0,[rdx+4]
+  7ff69e5bb4ff  movss xmm1,[rdx+8]
+  7ff69e5bb504  mov rax,[r11+8]
+  7ff69e5bb508  movzx ecx,word [rax]
+  7ff69e5bb50b  add rcx,[r11]
+  7ff69e5bb50e  mov eax,[rdx]
+  7ff69e5bb510  mov rdx,[rsp+28h]
+  7ff69e5bb515  mov [rcx],eax
+  7ff69e5bb517  movss [rcx+4],xmm0
+  7ff69e5bb51c  movss [rcx+8],xmm1
+imm 36f5ba0
+  7ff6a0dc5b78  mov rsi,rbp
+  7ff6a0dc5b7b  mov rax,rbp
+  7ff6a0dc5b7e  mov r14,rbp
+  7ff6a0dc5b81  add r14,14Fh  ; 335
+  7ff6a0dc5b88  add rax,90h  ; 144
+  7ff6a0dc5b8e  movzx r14,word [r14]
+  7ff6a0dc5b92  xor [rax],r15d
+  7ff6a0dc5b95  add rsi,0BEh  ; 190
+  7ff6a0dc5b9c  movzx rsi,word [rsi]
+> 7ff6a0dc5ba0  xor r14w,0C64Dh  ; 50765
+  7ff6a0dc5ba6  add r14,rbp
+  7ff6a0dc5ba9  sub si,5CDDh  ; 23773
+  7ff6a0dc5bae  add rsi,rbp
+  7ff6a0dc5bb1  mov rsi,[rsi]
+  7ff6a0dc5bb4  mov esi,[rsi]
+  7ff6a0dc5bb6  add [r14],esi
+  7ff6a0dc5bb9  add r14,4  ; 4
+  7ff6a0dc5bc0  mov dword [r14],0
+  7ff6a0dc5bc7  sub r8,80h  ; 128
+  7ff6a0dc5bce  add r8,r14
+  7ff6a0dc5bd1  or r14,10h  ; 16
+  7ff6a0dc5bd8  xor r8,88h  ; 136
+  7ff6a0dc5bdf  mov r13,0
+  7ff6a0dc5be6  add rdx,1  ; 1
+  7ff6a0dc5bed  xor r8,r11
+  7ff6a0dc5bf0  sub r14,78h  ; 120
+  7ff6a0dc5bf7  sub r8,20h  ; 32
+  7ff6a0dc5bfe  or r14,20h  ; 32
+
+---
+
+  7ff69e564550  push rbx
+  7ff69e564552  sub rsp,60h
+  7ff69e564556  mov rdx,[rcx+4]
+  7ff69e56455a  mov rbx,rcx
+  7ff69e56455d  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e564564  mov rcx,[rcx]
+  7ff69e564567  call 00007FF69E49C340h
+  7ff69e56456c  movss xmm0,[rbx+0Ch]
+  7ff69e564571  mov r10,rax
+  7ff69e564574  movss xmm1,[rbx+10h]
+  7ff69e564579  movzx ecx,byte [rbx+2Eh]
+  7ff69e56457d  movzx r8d,word [rbx+1Ch]
+  7ff69e564582  movzx r9d,word [rbx+18h]
+  7ff69e564587  movzx eax,word [rbx+1Ah]
+  7ff69e56458b  mov edx,[rbx+2Ah]
+  7ff69e56458e  mov [rsp+38h],ax
+  7ff69e564593  mov [rsp+30h],ecx
+  7ff69e564597  mov rcx,r10
+  7ff69e56459a  movss [rsp+50h],xmm0
+  7ff69e5645a0  movss xmm0,[rbx+14h]
+  7ff69e5645a5  movss [rsp+54h],xmm1
+  7ff69e5645ab  movss xmm1,[rbx+1Eh]
+  7ff69e5645b0  mov [rsp+28h],r8w
+  7ff69e5645b6  lea r8,[rsp+50h]
+  7ff69e5645bb  movss [rsp+58h],xmm0
+  7ff69e5645c1  movss xmm0,[rbx+22h]
+  7ff69e5645c6  movss [rsp+40h],xmm1
+  7ff69e5645cc  movss xmm1,[rbx+26h]
+  7ff69e5645d1  mov [rsp+20h],r9w
+  7ff69e5645d7  lea r9,[rsp+40h]
+  7ff69e5645dc  movss [rsp+44h],xmm0
+  7ff69e5645e2  movss [rsp+48h],xmm1
+  7ff69e5645e8  call 00007FF69E548DE0h
+  7ff69e5645ed  add rsp,60h
+  7ff69e5645f1  pop rbx
+  7ff69e5645f2  ret
+  7ff69e5645f3  int3
+  7ff69e5645f4  int3
+  7ff69e5645f5  int3
+  7ff69e5645f6  int3
