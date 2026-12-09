@@ -1,0 +1,10 @@
+# Client 115.02 / protocol 387463.
+# Handler RVA 0xe46c60; GameScene/TeleportScene read gameId at +4,
+# xyz at +0x0c/+0x10/+0x14, w at +0x18, flags at +0x1a/+0x1b.
+uint64 gameId
+float x
+float y
+float z
+int16 w
+bool alive
+bool isVisible

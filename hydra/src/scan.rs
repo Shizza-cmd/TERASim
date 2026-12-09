@@ -857,7 +857,8 @@ pub fn ip_rel_targets(image: &Image, address: u64) -> Vec<u64> {
 }
 
 pub fn print_from(image: &Image, address: u64, count: u32) {
-    let Some(bytes) = image.read_at(address, 0x400) else {
+    let want = (count as usize).saturating_mul(16).max(0x400).min(0x10000);
+    let Some(bytes) = image.read_at(address, want) else {
         println!("unreadable {address:x}");
         return;
     };

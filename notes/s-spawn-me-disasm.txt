@@ -1,0 +1,2500 @@
+﻿  7ff69e516c60  mov [rsp+10h],rbx
+  7ff69e516c65  mov [rsp+18h],rsi
+  7ff69e516c6a  push rdi
+  7ff69e516c6b  sub rsp,40h
+  7ff69e516c6f  mov rsi,rcx
+  7ff69e516c72  lea rdx,[rel 7FF69FAA0AC8h]
+  7ff69e516c79  mov rcx,[rel 7FF6A0464020h]
+  7ff69e516c80  call 00007FF69D930CD0h
+  7ff69e516c85  cmp qword [rel 7FF6A07F2040h],0
+  7ff69e516c8d  jne short 00007FF69E516CA0h
+  7ff69e516c8f  mov edx,15Ch
+  7ff69e516c94  lea rcx,[rel 7FF69FAA1930h]
+  7ff69e516c9b  call 00007FF69D97BF90h
+  7ff69e516ca0  xor edi,edi
+  7ff69e516ca2  mov [rsp+50h],edi
+  7ff69e516ca6  mov [rsp+20h],rdi
+  7ff69e516cab  mov dword [rsp+28h],11h
+  7ff69e516cb3  mov dword [rsp+2Ch],11h
+  7ff69e516cbb  lea edx,[rdi+22h]
+  7ff69e516cbe  xor ecx,ecx
+  7ff69e516cc0  lea r8d,[rdi+8]
+  7ff69e516cc4  call 00007FF69D8D7870h
+  7ff69e516cc9  mov rbx,rax
+  7ff69e516ccc  mov [rsp+20h],rax
+  7ff69e516cd1  mov [rsp+30h],edi
+  7ff69e516cd5  movups xmm0,[rel 7FF69FAA19C8h]
+  7ff69e516cdc  movups [rax],xmm0
+  7ff69e516cdf  movups xmm1,[rel 7FF69FAA19D8h]
+  7ff69e516ce6  movups [rax+10h],xmm1
+  7ff69e516cea  movzx ecx,word [rel 7FF69FAA19E8h]
+  7ff69e516cf1  mov [rax+20h],cx
+  7ff69e516cf5  lea r8,[rsp+50h]
+  7ff69e516cfa  lea rdx,[rel 7FF69FAA1908h]
+  7ff69e516d01  lea rcx,[rsp+20h]
+  7ff69e516d06  call 00007FF69E4DCEC0h
+  7ff69e516d0b  nop
+  7ff69e516d0c  test rbx,rbx
+  7ff69e516d0f  je short 00007FF69E516D1Ah
+  7ff69e516d11  mov rcx,rbx
+  7ff69e516d14  call 00007FF69D8D7750h
+  7ff69e516d19  nop
+  7ff69e516d1a  mov rax,[rel 7FF6A07F2040h]
+  7ff69e516d21  mov rcx,[rax+1E0h]
+  7ff69e516d28  mov rax,[rcx+60h]
+  7ff69e516d2c  mov rbx,[rax+8]
+  7ff69e516d30  call 00007FF69F070050h
+  7ff69e516d35  addsd xmm0,[rel 7FF69F70FC58h]
+  7ff69e516d3d  movsd [rbx],xmm0
+  7ff69e516d41  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516d48  mov rax,[rcx+2F0h]
+  7ff69e516d4f  test rax,rax
+  7ff69e516d52  je short 00007FF69E516D72h
+  7ff69e516d54  cmp dword [rax+8],0
+  7ff69e516d58  je short 00007FF69E516D72h
+  7ff69e516d5a  mov edx,168h
+  7ff69e516d5f  lea rcx,[rel 7FF69FAA19F0h]
+  7ff69e516d66  call 00007FF69D97BF90h
+  7ff69e516d6b  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516d72  test rcx,rcx
+  7ff69e516d75  je near 00007FF69E516E35h
+  7ff69e516d7b  mov rbx,[rcx+28h]
+  7ff69e516d7f  test rbx,rbx
+  7ff69e516d82  je near 00007FF69E516E35h
+  7ff69e516d88  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e516d8f  je short 00007FF69E516DB7h
+  7ff69e516d91  call 00007FF69E6106E0h
+  7ff69e516d96  test eax,eax
+  7ff69e516d98  je short 00007FF69E516DB0h
+  7ff69e516d9a  mov rcx,rbx
+  7ff69e516d9d  call 00007FF69E4D8300h
+  7ff69e516da2  mov edx,edi
+  7ff69e516da4  test rax,rax
+  7ff69e516da7  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516dae  jmp short 00007FF69E516DC0h
+  7ff69e516db0  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516db7  mov edx,edi
+  7ff69e516db9  cmp [rbx+3D0h],rdx
+  7ff69e516dc0  setne dl
+  7ff69e516dc3  test edx,edx
+  7ff69e516dc5  je short 00007FF69E516E35h
+  7ff69e516dc7  mov rcx,[rcx+28h]
+  7ff69e516dcb  call 00007FF69E4D8300h
+  7ff69e516dd0  mov rbx,rax
+  7ff69e516dd3  test rax,rax
+  7ff69e516dd6  jne short 00007FF69E516DE9h
+  7ff69e516dd8  mov edx,0C6h
+  7ff69e516ddd  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e516de4  call 00007FF69D97BF90h
+  7ff69e516de9  mov rcx,rbx
+  7ff69e516dec  call 00007FF69E730720h
+  7ff69e516df1  test eax,eax
+  7ff69e516df3  je short 00007FF69E516E2Eh
+  7ff69e516df5  mov rax,[rel 7FF6A07F2040h]
+  7ff69e516dfc  mov rcx,[rax+28h]
+  7ff69e516e00  call 00007FF69E4D8300h
+  7ff69e516e05  mov rbx,rax
+  7ff69e516e08  test rax,rax
+  7ff69e516e0b  jne short 00007FF69E516E1Eh
+  7ff69e516e0d  mov edx,0C6h
+  7ff69e516e12  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e516e19  call 00007FF69D97BF90h
+  7ff69e516e1e  mov rdx,rsi
+  7ff69e516e21  mov rcx,rbx
+  7ff69e516e24  call 00007FF69E73B740h
+  7ff69e516e29  jmp 00007FF69E517193h
+  7ff69e516e2e  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516e35  mov rcx,[rcx+1E0h]
+  7ff69e516e3c  mov rcx,[rcx+60h]
+  7ff69e516e40  call 00007FF69EF68880h
+  7ff69e516e45  mov rdx,[rel 7FF6A07F2040h]
+  7ff69e516e4c  test eax,eax
+  7ff69e516e4e  je short 00007FF69E516E72h
+  7ff69e516e50  mov rax,[rdx+1E0h]
+  7ff69e516e57  mov rcx,[rax+60h]
+  7ff69e516e5b  mov rcx,[rcx+8]
+  7ff69e516e5f  cmp dword [rcx+8],0
+  7ff69e516e63  je short 00007FF69E516E72h
+  7ff69e516e65  mov rdx,rsi
+  7ff69e516e68  call 00007FF69EACC610h
+  7ff69e516e6d  jmp 00007FF69E517193h
+  7ff69e516e72  mov rcx,[rdx+1E0h]
+  7ff69e516e79  mov rdx,rsi
+  7ff69e516e7c  mov rcx,[rcx+68h]
+  7ff69e516e80  call 00007FF69F07C400h
+  7ff69e516e85  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516e8c  mov rax,[rcx+370h]
+  7ff69e516e93  test rax,rax
+  7ff69e516e96  je short 00007FF69E516EA7h
+  7ff69e516e98  mov rcx,rax
+  7ff69e516e9b  call 00007FF69F0A4C40h
+  7ff69e516ea0  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516ea7  mov rax,[rsi+4]
+  7ff69e516eab  cmp byte [rsi+1Bh],0
+  7ff69e516eaf  mov [rel 7FF6A08BEF94h],rax
+  7ff69e516eb6  mov dword [rel 7FF6A08BEF90h],0E471000Ch
+  7ff69e516ec0  jne short 00007FF69E516ECCh
+  7ff69e516ec2  mov dword [rel 7FF6A08BEF90h],5D78000Ch
+  7ff69e516ecc  lea rdx,[rel 7FF6A08BEF90h]
+  7ff69e516ed3  mov rcx,[rcx+8]
+  7ff69e516ed7  call 00007FF69EAED410h
+  7ff69e516edc  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516ee3  test rcx,rcx
+  7ff69e516ee6  je short 00007FF69E516F5Ah
+  7ff69e516ee8  mov rbx,[rcx+28h]
+  7ff69e516eec  test rbx,rbx
+  7ff69e516eef  je short 00007FF69E516F5Ah
+  7ff69e516ef1  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e516ef8  je short 00007FF69E516F20h
+  7ff69e516efa  call 00007FF69E6106E0h
+  7ff69e516eff  test eax,eax
+  7ff69e516f01  je short 00007FF69E516F19h
+  7ff69e516f03  mov rcx,rbx
+  7ff69e516f06  call 00007FF69E482DF0h
+  7ff69e516f0b  mov edx,edi
+  7ff69e516f0d  test rax,rax
+  7ff69e516f10  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516f17  jmp short 00007FF69E516F29h
+  7ff69e516f19  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e516f20  mov edx,edi
+  7ff69e516f22  cmp [rbx+0C0h],rdx
+  7ff69e516f29  setne dl
+  7ff69e516f2c  test edx,edx
+  7ff69e516f2e  je short 00007FF69E516F5Ah
+  7ff69e516f30  mov rcx,[rcx+28h]
+  7ff69e516f34  call 00007FF69E482DF0h
+  7ff69e516f39  mov rbx,rax
+  7ff69e516f3c  test rax,rax
+  7ff69e516f3f  jne short 00007FF69E516F52h
+  7ff69e516f41  mov edx,0C6h
+  7ff69e516f46  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e516f4d  call 00007FF69D97BF90h
+  7ff69e516f52  mov rcx,rbx
+  7ff69e516f55  call 00007FF69E612800h
+  7ff69e516f5a  call 00007FF69E4D5D40h
+  7ff69e516f5f  test eax,eax
+  7ff69e516f61  je short 00007FF69E516F94h
+  7ff69e516f63  mov rax,[rel 7FF6A07F2040h]
+  7ff69e516f6a  mov rcx,[rax+28h]
+  7ff69e516f6e  call 00007FF69E4DABB0h
+  7ff69e516f73  mov rbx,rax
+  7ff69e516f76  test rax,rax
+  7ff69e516f79  jne short 00007FF69E516F8Ch
+  7ff69e516f7b  mov edx,0C6h
+  7ff69e516f80  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e516f87  call 00007FF69D97BF90h
+  7ff69e516f8c  mov rcx,rbx
+  7ff69e516f8f  call 00007FF69F04D080h
+  7ff69e516f94  mov rax,[rel 7FF6A07F2040h]
+  7ff69e516f9b  test rax,rax
+  7ff69e516f9e  je short 00007FF69E51700Ch
+  7ff69e516fa0  mov rbx,[rax+28h]
+  7ff69e516fa4  test rbx,rbx
+  7ff69e516fa7  je short 00007FF69E51700Ch
+  7ff69e516fa9  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e516fb0  je short 00007FF69E516FCAh
+  7ff69e516fb2  call 00007FF69E6106E0h
+  7ff69e516fb7  test eax,eax
+  7ff69e516fb9  je short 00007FF69E516FCAh
+  7ff69e516fbb  mov rcx,rbx
+  7ff69e516fbe  call 00007FF69E482370h
+  7ff69e516fc3  mov ecx,edi
+  7ff69e516fc5  test rax,rax
+  7ff69e516fc8  jmp short 00007FF69E516FD3h
+  7ff69e516fca  mov ecx,edi
+  7ff69e516fcc  cmp [rbx+0A20h],rcx
+  7ff69e516fd3  setne cl
+  7ff69e516fd6  test ecx,ecx
+  7ff69e516fd8  je short 00007FF69E51700Ch
+  7ff69e516fda  mov rax,[rel 7FF6A07F2040h]
+  7ff69e516fe1  mov rcx,[rax+28h]
+  7ff69e516fe5  call 00007FF69E482370h
+  7ff69e516fea  mov rbx,rax
+  7ff69e516fed  test rax,rax
+  7ff69e516ff0  jne short 00007FF69E517003h
+  7ff69e516ff2  mov edx,0C6h
+  7ff69e516ff7  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e516ffe  call 00007FF69D97BF90h
+  7ff69e517003  mov rdx,[rbx]
+  7ff69e517006  mov rcx,rbx
+  7ff69e517009  call qword [rdx+70h]
+  7ff69e51700c  mov rcx,[rel 7FF6A08BBE68h]
+  7ff69e517013  test rcx,rcx
+  7ff69e517016  je near 00007FF69E5170AEh
+  7ff69e51701c  call 00007FF69EB256F0h
+  7ff69e517021  test eax,eax
+  7ff69e517023  je near 00007FF69E5170AEh
+  7ff69e517029  mov rax,[rel 7FF6A07F2040h]
+  7ff69e517030  test rax,rax
+  7ff69e517033  je short 00007FF69E51706Fh
+  7ff69e517035  mov rbx,[rax+28h]
+  7ff69e517039  test rbx,rbx
+  7ff69e51703c  je short 00007FF69E51706Fh
+  7ff69e51703e  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517045  je short 00007FF69E51705Fh
+  7ff69e517047  call 00007FF69E6106E0h
+  7ff69e51704c  test eax,eax
+  7ff69e51704e  je short 00007FF69E51705Fh
+  7ff69e517050  mov rcx,rbx
+  7ff69e517053  call 00007FF69E4D7490h
+  7ff69e517058  mov ecx,edi
+  7ff69e51705a  test rax,rax
+  7ff69e51705d  jmp short 00007FF69E517068h
+  7ff69e51705f  mov ecx,edi
+  7ff69e517061  cmp [rbx+0A50h],rcx
+  7ff69e517068  setne cl
+  7ff69e51706b  test ecx,ecx
+  7ff69e51706d  jne short 00007FF69E5170AEh
+  7ff69e51706f  mov edx,7FFFFFFFh
+  7ff69e517074  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e51707b  mov rcx,[rcx+28h]
+  7ff69e51707f  call 00007FF69E4F31D0h
+  7ff69e517084  mov rcx,[rel 7FF6A08BBE68h]
+  7ff69e51708b  call 00007FF69E698E10h
+  7ff69e517090  mov ebx,eax
+  7ff69e517092  call 00007FF69E4DC7A0h
+  7ff69e517097  mov rcx,rax
+  7ff69e51709a  mov edx,ebx
+  7ff69e51709c  call 00007FF69EB53170h
+  7ff69e5170a1  call 00007FF69E4DC7A0h
+  7ff69e5170a6  mov rcx,rax
+  7ff69e5170a9  call 00007FF69EB632A0h
+  7ff69e5170ae  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5170b5  test rax,rax
+  7ff69e5170b8  je short 00007FF69E517123h
+  7ff69e5170ba  mov rbx,[rax+28h]
+  7ff69e5170be  test rbx,rbx
+  7ff69e5170c1  je short 00007FF69E517123h
+  7ff69e5170c3  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e5170ca  je short 00007FF69E5170E2h
+  7ff69e5170cc  call 00007FF69E6106E0h
+  7ff69e5170d1  test eax,eax
+  7ff69e5170d3  je short 00007FF69E5170E2h
+  7ff69e5170d5  mov rcx,rbx
+  7ff69e5170d8  call 00007FF69E484830h
+  7ff69e5170dd  test rax,rax
+  7ff69e5170e0  jmp short 00007FF69E5170EAh
+  7ff69e5170e2  cmp qword [rbx+9C0h],0
+  7ff69e5170ea  setne dil
+  7ff69e5170ee  test edi,edi
+  7ff69e5170f0  je short 00007FF69E517123h
+  7ff69e5170f2  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5170f9  mov rcx,[rax+28h]
+  7ff69e5170fd  call 00007FF69E484830h
+  7ff69e517102  mov rbx,rax
+  7ff69e517105  test rax,rax
+  7ff69e517108  jne short 00007FF69E51711Bh
+  7ff69e51710a  mov edx,0C6h
+  7ff69e51710f  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e517116  call 00007FF69D97BF90h
+  7ff69e51711b  mov rcx,rbx
+  7ff69e51711e  call 00007FF69EE12690h
+  7ff69e517123  call 00007FF69E4D5C20h
+  7ff69e517128  test eax,eax
+  7ff69e51712a  je short 00007FF69E517193h
+  7ff69e51712c  mov rax,[rel 7FF6A07F2040h]
+  7ff69e517133  mov rcx,[rax+28h]
+  7ff69e517137  call 00007FF69E4857F0h
+  7ff69e51713c  mov rbx,rax
+  7ff69e51713f  test rax,rax
+  7ff69e517142  jne short 00007FF69E517155h
+  7ff69e517144  mov edx,0C6h
+  7ff69e517149  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e517150  call 00007FF69D97BF90h
+  7ff69e517155  mov rcx,rbx
+  7ff69e517158  call 00007FF69F00A980h
+  7ff69e51715d  mov rax,[rel 7FF6A07F2040h]
+  7ff69e517164  mov rcx,[rax+28h]
+  7ff69e517168  call 00007FF69E4857F0h
+  7ff69e51716d  mov rbx,rax
+  7ff69e517170  test rax,rax
+  7ff69e517173  jne short 00007FF69E517186h
+  7ff69e517175  mov edx,0C6h
+  7ff69e51717a  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e517181  call 00007FF69D97BF90h
+  7ff69e517186  mov edx,1
+  7ff69e51718b  mov rcx,rbx
+  7ff69e51718e  call 00007FF69F00AA50h
+  7ff69e517193  mov eax,1
+  7ff69e517198  mov rbx,[rsp+58h]
+  7ff69e51719d  mov rsi,[rsp+60h]
+  7ff69e5171a2  add rsp,40h
+  7ff69e5171a6  pop rdi
+  7ff69e5171a7  ret
+  7ff69e5171a8  int3
+  7ff69e5171a9  int3
+  7ff69e5171aa  int3
+  7ff69e5171ab  int3
+  7ff69e5171ac  int3
+  7ff69e5171ad  int3
+  7ff69e5171ae  int3
+  7ff69e5171af  int3
+  7ff69e5171b0  push rbx
+  7ff69e5171b2  sub rsp,30h
+  7ff69e5171b6  mov rbx,rcx
+  7ff69e5171b9  mov rcx,[rcx+64h]
+  7ff69e5171bd  test rcx,rcx
+  7ff69e5171c0  je short 00007FF69E5171F4h
+  7ff69e5171c2  movss xmm0,[rbx+32h]
+  7ff69e5171c7  lea r9,[rsp+20h]
+  7ff69e5171cc  movss xmm1,[rbx+36h]
+  7ff69e5171d1  mov r8d,[rbx+60h]
+  7ff69e5171d5  mov edx,[rbx+70h]
+  7ff69e5171d8  movss [rsp+20h],xmm0
+  7ff69e5171de  movss xmm0,[rbx+3Ah]
+  7ff69e5171e3  movss [rsp+28h],xmm0
+  7ff69e5171e9  movss [rsp+24h],xmm1
+  7ff69e5171ef  call 00007FF69EDE26D0h
+  7ff69e5171f4  mov rcx,rbx
+  7ff69e5171f7  add rsp,30h
+  7ff69e5171fb  pop rbx
+  7ff69e5171fc  jmp 00007FF69EDE30E0h
+  7ff69e517201  int3
+  7ff69e517202  int3
+  7ff69e517203  int3
+  7ff69e517204  int3
+  7ff69e517205  int3
+  7ff69e517206  int3
+  7ff69e517207  int3
+  7ff69e517208  int3
+  7ff69e517209  int3
+  7ff69e51720a  int3
+  7ff69e51720b  int3
+  7ff69e51720c  int3
+  7ff69e51720d  int3
+  7ff69e51720e  int3
+  7ff69e51720f  int3
+  7ff69e517210  mov [rsp+8],rbx
+  7ff69e517215  push rdi
+  7ff69e517216  sub rsp,20h
+  7ff69e51721a  mov rdi,rcx
+  7ff69e51721d  call 00007FF69EE5ECD0h
+  7ff69e517222  mov rbx,[rel 7FF6A07F2040h]
+  7ff69e517229  test rbx,rbx
+  7ff69e51722c  je short 00007FF69E5172ABh
+  7ff69e51722e  mov rbx,[rbx+28h]
+  7ff69e517232  test rbx,rbx
+  7ff69e517235  je short 00007FF69E5172ABh
+  7ff69e517237  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e51723e  je short 00007FF69E517258h
+  7ff69e517240  call 00007FF69E6106E0h
+  7ff69e517245  test eax,eax
+  7ff69e517247  je short 00007FF69E517258h
+  7ff69e517249  mov rcx,rbx
+  7ff69e51724c  call 00007FF69E4D85A0h
+  7ff69e517251  xor ecx,ecx
+  7ff69e517253  test rax,rax
+  7ff69e517256  jmp short 00007FF69E517261h
+  7ff69e517258  xor ecx,ecx
+  7ff69e51725a  cmp [rbx+220h],rcx
+  7ff69e517261  setne cl
+  7ff69e517264  test ecx,ecx
+  7ff69e517266  je short 00007FF69E5172ABh
+  7ff69e517268  call 00007FF69EAFB900h
+  7ff69e51726d  cmp [rdi+31h],rax
+  7ff69e517271  jne short 00007FF69E5172ABh
+  7ff69e517273  mov rax,[rel 7FF6A07F2040h]
+  7ff69e51727a  mov rcx,[rax+28h]
+  7ff69e51727e  call 00007FF69E4D85A0h
+  7ff69e517283  mov rbx,rax
+  7ff69e517286  test rax,rax
+  7ff69e517289  jne short 00007FF69E51729Ch
+  7ff69e51728b  mov edx,0C6h
+  7ff69e517290  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e517297  call 00007FF69D97BF90h
+  7ff69e51729c  lea rcx,[rbx+1A54h]
+  7ff69e5172a3  mov rdx,rdi
+  7ff69e5172a6  call 00007FF69EC7D090h
+  7ff69e5172ab  mov rbx,[rsp+30h]
+  7ff69e5172b0  mov eax,1
+  7ff69e5172b5  add rsp,20h
+  7ff69e5172b9  pop rdi
+  7ff69e5172ba  ret
+  7ff69e5172bb  int3
+  7ff69e5172bc  int3
+  7ff69e5172bd  int3
+  7ff69e5172be  int3
+  7ff69e5172bf  int3
+  7ff69e5172c0  sub rsp,28h
+  7ff69e5172c4  call 00007FF69E8CB890h
+  7ff69e5172c9  mov eax,1
+  7ff69e5172ce  add rsp,28h
+  7ff69e5172d2  ret
+  7ff69e5172d3  int3
+  7ff69e5172d4  int3
+  7ff69e5172d5  int3
+  7ff69e5172d6  int3
+  7ff69e5172d7  int3
+  7ff69e5172d8  int3
+  7ff69e5172d9  int3
+  7ff69e5172da  int3
+  7ff69e5172db  int3
+  7ff69e5172dc  int3
+  7ff69e5172dd  int3
+  7ff69e5172de  int3
+  7ff69e5172df  int3
+  7ff69e5172e0  mov [rsp+10h],rbx
+  7ff69e5172e5  push rdi
+  7ff69e5172e6  sub rsp,20h
+  7ff69e5172ea  mov rbx,rcx
+  7ff69e5172ed  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5172f4  test rcx,rcx
+  7ff69e5172f7  je near 00007FF69E5173D5h
+  7ff69e5172fd  mov rax,[rcx+1F0h]
+  7ff69e517304  test rax,rax
+  7ff69e517307  je short 00007FF69E517313h
+  7ff69e517309  inc dword [rax+8]
+  7ff69e51730c  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517313  test rcx,rcx
+  7ff69e517316  je near 00007FF69E5173D5h
+  7ff69e51731c  mov rdi,[rcx+28h]
+  7ff69e517320  test rdi,rdi
+  7ff69e517323  je near 00007FF69E5173D5h
+  7ff69e517329  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517330  je short 00007FF69E517358h
+  7ff69e517332  call 00007FF69E6106E0h
+  7ff69e517337  test eax,eax
+  7ff69e517339  je short 00007FF69E517351h
+  7ff69e51733b  mov rcx,rdi
+  7ff69e51733e  call 00007FF69E485550h
+  7ff69e517343  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e51734a  xor edx,edx
+  7ff69e51734c  test rax,rax
+  7ff69e51734f  jmp short 00007FF69E517361h
+  7ff69e517351  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517358  xor edx,edx
+  7ff69e51735a  cmp [rdi+760h],rdx
+  7ff69e517361  setne dl
+  7ff69e517364  test edx,edx
+  7ff69e517366  je short 00007FF69E5173D5h
+  7ff69e517368  mov rcx,[rcx+28h]
+  7ff69e51736c  mov [rsp+30h],rsi
+  7ff69e517371  mov esi,[rbx+3Ah]
+  7ff69e517374  call 00007FF69E485550h
+  7ff69e517379  mov rdi,rax
+  7ff69e51737c  test rax,rax
+  7ff69e51737f  jne short 00007FF69E517392h
+  7ff69e517381  mov edx,0C6h
+  7ff69e517386  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e51738d  call 00007FF69D97BF90h
+  7ff69e517392  mov edx,esi
+  7ff69e517394  mov rcx,rdi
+  7ff69e517397  call 00007FF69EF98110h
+  7ff69e51739c  mov rsi,[rsp+30h]
+  7ff69e5173a1  test eax,eax
+  7ff69e5173a3  jne short 00007FF69E5173D5h
+  7ff69e5173a5  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5173ac  mov rcx,[rcx+1F0h]
+  7ff69e5173b3  call 00007FF69EDE5300h
+  7ff69e5173b8  cmp eax,1
+  7ff69e5173bb  jne short 00007FF69E5173F3h
+  7ff69e5173bd  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5173c4  mov rcx,[rcx+1F0h]
+  7ff69e5173cb  call 00007FF69EDDDFD0h
+  7ff69e5173d0  cmp eax,1
+  7ff69e5173d3  je short 00007FF69E517430h
+  7ff69e5173d5  mov ecx,[rbx+3Eh]
+  7ff69e5173d8  call 00007FF69E8C7340h
+  7ff69e5173dd  mov rcx,rbx
+  7ff69e5173e0  test eax,eax
+  7ff69e5173e2  je short 00007FF69E517442h
+  7ff69e5173e4  mov rbx,[rsp+38h]
+  7ff69e5173e9  add rsp,20h
+  7ff69e5173ed  pop rdi
+  7ff69e5173ee  jmp 00007FF69E901B60h
+  7ff69e5173f3  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5173fa  mov rcx,[rax+28h]
+  7ff69e5173fe  call 00007FF69E485550h
+  7ff69e517403  mov rdi,rax
+  7ff69e517406  test rax,rax
+  7ff69e517409  jne short 00007FF69E51741Ch
+  7ff69e51740b  mov edx,0C6h
+  7ff69e517410  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e517417  call 00007FF69D97BF90h
+  7ff69e51741c  movss xmm1,[rel 7FF69F6F89A0h]
+  7ff69e517424  mov rcx,rdi
+  7ff69e517427  call 00007FF69EF98130h
+  7ff69e51742c  test eax,eax
+  7ff69e51742e  je short 00007FF69E5173D5h
+  7ff69e517430  mov rcx,rbx
+  7ff69e517433  mov rbx,[rsp+38h]
+  7ff69e517438  add rsp,20h
+  7ff69e51743c  pop rdi
+  7ff69e51743d  jmp 00007FF69EF9DAE0h
+  7ff69e517442  mov rbx,[rsp+38h]
+  7ff69e517447  add rsp,20h
+  7ff69e51744b  pop rdi
+  7ff69e51744c  jmp 00007FF69F0FE9F0h
+  7ff69e517451  int3
+  7ff69e517452  int3
+  7ff69e517453  int3
+  7ff69e517454  int3
+  7ff69e517455  int3
+  7ff69e517456  int3
+  7ff69e517457  int3
+  7ff69e517458  int3
+  7ff69e517459  int3
+  7ff69e51745a  int3
+  7ff69e51745b  int3
+  7ff69e51745c  int3
+  7ff69e51745d  int3
+  7ff69e51745e  int3
+  7ff69e51745f  int3
+  7ff69e517460  push rdi
+  7ff69e517462  sub rsp,20h
+  7ff69e517466  mov rdi,rcx
+  7ff69e517469  test rcx,rcx
+  7ff69e51746c  jne short 00007FF69E517485h
+  7ff69e51746e  lea edx,[rcx+0Fh]
+  7ff69e517471  lea rcx,[rel 7FF69FAAD7E0h]
+  7ff69e517478  call 00007FF69D97BF90h
+  7ff69e51747d  xor eax,eax
+  7ff69e51747f  add rsp,20h
+  7ff69e517483  pop rdi
+  7ff69e517484  ret
+  7ff69e517485  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e51748c  test rcx,rcx
+  7ff69e51748f  je short 00007FF69E517510h
+  7ff69e517491  mov [rsp+30h],rbx
+  7ff69e517496  mov rbx,[rcx+28h]
+  7ff69e51749a  test rbx,rbx
+  7ff69e51749d  je short 00007FF69E51750Bh
+  7ff69e51749f  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e5174a6  je short 00007FF69E5174CEh
+  7ff69e5174a8  call 00007FF69E6106E0h
+  7ff69e5174ad  test eax,eax
+  7ff69e5174af  je short 00007FF69E5174C7h
+  7ff69e5174b1  mov rcx,rbx
+  7ff69e5174b4  call 00007FF69E4C4690h
+  7ff69e5174b9  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5174c0  xor edx,edx
+  7ff69e5174c2  test rax,rax
+  7ff69e5174c5  jmp short 00007FF69E5174D7h
+  7ff69e5174c7  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5174ce  xor edx,edx
+  7ff69e5174d0  cmp [rbx+318h],rdx
+  7ff69e5174d7  setne dl
+  7ff69e5174da  test edx,edx
+  7ff69e5174dc  je short 00007FF69E51750Bh
+  7ff69e5174de  mov rcx,[rcx+28h]
+  7ff69e5174e2  call 00007FF69E4C4690h
+  7ff69e5174e7  mov rbx,rax
+  7ff69e5174ea  test rax,rax
+  7ff69e5174ed  jne short 00007FF69E517500h
+  7ff69e5174ef  mov edx,0C6h
+  7ff69e5174f4  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e5174fb  call 00007FF69D97BF90h
+  7ff69e517500  mov edx,[rdi+5]
+  7ff69e517503  mov rcx,rbx
+  7ff69e517506  call 00007FF69EBFEFD0h
+  7ff69e51750b  mov rbx,[rsp+30h]
+  7ff69e517510  mov eax,1
+  7ff69e517515  add rsp,20h
+  7ff69e517519  pop rdi
+  7ff69e51751a  ret
+  7ff69e51751b  int3
+  7ff69e51751c  int3
+  7ff69e51751d  int3
+  7ff69e51751e  int3
+  7ff69e51751f  int3
+  7ff69e517520  push rsi
+  7ff69e517522  sub rsp,30h
+  7ff69e517526  mov rsi,rcx
+  7ff69e517529  test rcx,rcx
+  7ff69e51752c  jne short 00007FF69E517545h
+  7ff69e51752e  lea edx,[rcx+52h]
+  7ff69e517531  lea rcx,[rel 7FF69FAADCD0h]
+  7ff69e517538  call 00007FF69D97BF90h
+  7ff69e51753d  xor eax,eax
+  7ff69e51753f  add rsp,30h
+  7ff69e517543  pop rsi
+  7ff69e517544  ret
+  7ff69e517545  mov rax,[rel 7FF6A07F2040h]
+  7ff69e51754c  test rax,rax
+  7ff69e51754f  je short 00007FF69E51753Dh
+  7ff69e517551  mov rcx,[rax]
+  7ff69e517554  test rcx,rcx
+  7ff69e517557  je short 00007FF69E51753Dh
+  7ff69e517559  mov rdx,[rsi+8]
+  7ff69e51755d  mov [rsp+48h],rbp
+  7ff69e517562  call 00007FF69E49C340h
+  7ff69e517567  mov rbp,rax
+  7ff69e51756a  test rax,rax
+  7ff69e51756d  je short 00007FF69E5175D8h
+  7ff69e51756f  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517576  je short 00007FF69E517590h
+  7ff69e517578  call 00007FF69E6106E0h
+  7ff69e51757d  test eax,eax
+  7ff69e51757f  je short 00007FF69E517590h
+  7ff69e517581  mov rcx,rbp
+  7ff69e517584  call 00007FF69E4C4690h
+  7ff69e517589  xor ecx,ecx
+  7ff69e51758b  test rax,rax
+  7ff69e51758e  jmp short 00007FF69E517599h
+  7ff69e517590  xor ecx,ecx
+  7ff69e517592  cmp [rbp+318h],rcx
+  7ff69e517599  setne cl
+  7ff69e51759c  test ecx,ecx
+  7ff69e51759e  je short 00007FF69E5175D8h
+  7ff69e5175a0  mov [rsp+40h],rbx
+  7ff69e5175a5  mov rcx,rbp
+  7ff69e5175a8  mov ebx,[rsi+18h]
+  7ff69e5175ab  mov [rsp+50h],rdi
+  7ff69e5175b0  mov edi,[rsi+14h]
+  7ff69e5175b3  call 00007FF69E4C2C30h
+  7ff69e5175b8  mov r8d,[rsi+4]
+  7ff69e5175bc  mov rcx,rax
+  7ff69e5175bf  mov edx,[rsi+10h]
+  7ff69e5175c2  mov r9d,edi
+  7ff69e5175c5  mov [rsp+20h],ebx
+  7ff69e5175c9  call 00007FF69EBFF280h
+  7ff69e5175ce  mov rdi,[rsp+50h]
+  7ff69e5175d3  mov rbx,[rsp+40h]
+  7ff69e5175d8  mov rbp,[rsp+48h]
+  7ff69e5175dd  mov eax,1
+  7ff69e5175e2  add rsp,30h
+  7ff69e5175e6  pop rsi
+  7ff69e5175e7  ret
+  7ff69e5175e8  int3
+  7ff69e5175e9  int3
+  7ff69e5175ea  int3
+  7ff69e5175eb  int3
+  7ff69e5175ec  int3
+  7ff69e5175ed  int3
+  7ff69e5175ee  int3
+  7ff69e5175ef  int3
+  7ff69e5175f0  push rdi
+  7ff69e5175f2  sub rsp,20h
+  7ff69e5175f6  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5175fd  mov rdi,rcx
+  7ff69e517600  test rax,rax
+  7ff69e517603  je near 00007FF69E5176EFh
+  7ff69e517609  mov [rsp+30h],rbx
+  7ff69e51760e  mov rbx,[rax+28h]
+  7ff69e517612  test rbx,rbx
+  7ff69e517615  je near 00007FF69E5176EAh
+  7ff69e51761b  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517622  je short 00007FF69E51764Ah
+  7ff69e517624  call 00007FF69E6106E0h
+  7ff69e517629  test eax,eax
+  7ff69e51762b  je short 00007FF69E517643h
+  7ff69e51762d  mov rcx,rbx
+  7ff69e517630  call 00007FF69E4F7EB0h
+  7ff69e517635  xor ecx,ecx
+  7ff69e517637  test rax,rax
+  7ff69e51763a  mov rax,[rel 7FF6A07F2040h]
+  7ff69e517641  jmp short 00007FF69E517653h
+  7ff69e517643  mov rax,[rel 7FF6A07F2040h]
+  7ff69e51764a  xor ecx,ecx
+  7ff69e51764c  cmp [rbx+1E0h],rcx
+  7ff69e517653  setne cl
+  7ff69e517656  test ecx,ecx
+  7ff69e517658  je near 00007FF69E5176EAh
+  7ff69e51765e  mov rcx,[rax+28h]
+  7ff69e517662  call 00007FF69E4F7EB0h
+  7ff69e517667  mov rbx,rax
+  7ff69e51766a  test rax,rax
+  7ff69e51766d  jne short 00007FF69E517680h
+  7ff69e51766f  mov edx,0C6h
+  7ff69e517674  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e51767b  call 00007FF69D97BF90h
+  7ff69e517680  lea rcx,[rbx+24h]
+  7ff69e517684  xor edx,edx
+  7ff69e517686  call 00007FF69E7B3100h
+  7ff69e51768b  mov rax,[rel 7FF6A07F2040h]
+  7ff69e517692  mov rcx,[rax+28h]
+  7ff69e517696  call 00007FF69E4F7EB0h
+  7ff69e51769b  mov rbx,rax
+  7ff69e51769e  test rax,rax
+  7ff69e5176a1  jne short 00007FF69E5176B4h
+  7ff69e5176a3  mov edx,0C6h
+  7ff69e5176a8  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e5176af  call 00007FF69D97BF90h
+  7ff69e5176b4  test rdi,rdi
+  7ff69e5176b7  jne short 00007FF69E5176D6h
+  7ff69e5176b9  lea edx,[rdi+7Dh]
+  7ff69e5176bc  lea rcx,[rel 7FF69FAA3BE0h]
+  7ff69e5176c3  call 00007FF69D97BF90h
+  7ff69e5176c8  mov rbx,[rsp+30h]
+  7ff69e5176cd  lea eax,[rdi+1]
+  7ff69e5176d0  add rsp,20h
+  7ff69e5176d4  pop rdi
+  7ff69e5176d5  ret
+  7ff69e5176d6  mov rcx,[rbx+28h]
+  7ff69e5176da  mov rdx,rdi
+  7ff69e5176dd  call 00007FF69F02D360h
+  7ff69e5176e2  mov rcx,rbx
+  7ff69e5176e5  call 00007FF69F02EC40h
+  7ff69e5176ea  mov rbx,[rsp+30h]
+  7ff69e5176ef  mov eax,1
+  7ff69e5176f4  add rsp,20h
+  7ff69e5176f8  pop rdi
+  7ff69e5176f9  ret
+  7ff69e5176fa  int3
+  7ff69e5176fb  int3
+  7ff69e5176fc  int3
+  7ff69e5176fd  int3
+  7ff69e5176fe  int3
+  7ff69e5176ff  int3
+  7ff69e517700  push rsi
+  7ff69e517702  sub rsp,20h
+  7ff69e517706  mov rsi,rcx
+  7ff69e517709  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517710  test rcx,rcx
+  7ff69e517713  je near 00007FF69E517837h
+  7ff69e517719  mov [rsp+40h],rdi
+  7ff69e51771e  mov rdi,[rcx+28h]
+  7ff69e517722  test rdi,rdi
+  7ff69e517725  je near 00007FF69E517832h
+  7ff69e51772b  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517732  mov [rsp+30h],rbx
+  7ff69e517737  je short 00007FF69E517761h
+  7ff69e517739  call 00007FF69E6106E0h
+  7ff69e51773e  test eax,eax
+  7ff69e517740  je short 00007FF69E51775Ah
+  7ff69e517742  mov rcx,rdi
+  7ff69e517745  call 00007FF69E4F7EB0h
+  7ff69e51774a  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517751  xor ebx,ebx
+  7ff69e517753  mov edx,ebx
+  7ff69e517755  test rax,rax
+  7ff69e517758  jmp short 00007FF69E51776Ch
+  7ff69e51775a  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517761  xor ebx,ebx
+  7ff69e517763  mov edx,ebx
+  7ff69e517765  cmp [rdi+1E0h],rdx
+  7ff69e51776c  setne dl
+  7ff69e51776f  test edx,edx
+  7ff69e517771  je near 00007FF69E51782Dh
+  7ff69e517777  mov rcx,[rcx+28h]
+  7ff69e51777b  mov [rsp+38h],rbp
+  7ff69e517780  call 00007FF69E4F7EB0h
+  7ff69e517785  mov rdi,rax
+  7ff69e517788  test rax,rax
+  7ff69e51778b  jne short 00007FF69E51779Eh
+  7ff69e51778d  mov edx,0C6h
+  7ff69e517792  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e517799  call 00007FF69D97BF90h
+  7ff69e51779e  lea rcx,[rdi+24h]
+  7ff69e5177a2  xor edx,edx
+  7ff69e5177a4  call 00007FF69E7B3100h
+  7ff69e5177a9  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5177b0  mov rcx,[rax+28h]
+  7ff69e5177b4  call 00007FF69E4F7EB0h
+  7ff69e5177b9  mov rbp,rax
+  7ff69e5177bc  test rax,rax
+  7ff69e5177bf  jne short 00007FF69E5177D2h
+  7ff69e5177c1  mov edx,0C6h
+  7ff69e5177c6  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e5177cd  call 00007FF69D97BF90h
+  7ff69e5177d2  test rsi,rsi
+  7ff69e5177d5  jne short 00007FF69E5177E8h
+  7ff69e5177d7  lea edx,[rsi+6Bh]
+  7ff69e5177da  lea rcx,[rel 7FF69FAA3B10h]
+  7ff69e5177e1  call 00007FF69D97BF90h
+  7ff69e5177e6  jmp short 00007FF69E517828h
+  7ff69e5177e8  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5177ef  xor edx,edx
+  7ff69e5177f1  mov edi,ebx
+  7ff69e5177f3  mov rcx,[rcx+60h]
+  7ff69e5177f7  call 00007FF69E4F9240h
+  7ff69e5177fc  test rax,rax
+  7ff69e5177ff  je short 00007FF69E51780Eh
+  7ff69e517801  mov ebx,[rax+30h]
+  7ff69e517804  mov rcx,rax
+  7ff69e517807  call 00007FF69F043F50h
+  7ff69e51780c  mov edi,eax
+  7ff69e51780e  mov rcx,[rbp+28h]
+  7ff69e517812  mov r9d,edi
+  7ff69e517815  mov r8d,ebx
+  7ff69e517818  mov rdx,rsi
+  7ff69e51781b  call 00007FF69F02D3B0h
+  7ff69e517820  mov rcx,rbp
+  7ff69e517823  call 00007FF69F02EC40h
+  7ff69e517828  mov rbp,[rsp+38h]
+  7ff69e51782d  mov rbx,[rsp+30h]
+  7ff69e517832  mov rdi,[rsp+40h]
+  7ff69e517837  mov eax,1
+  7ff69e51783c  add rsp,20h
+  7ff69e517840  pop rsi
+  7ff69e517841  ret
+  7ff69e517842  int3
+  7ff69e517843  int3
+  7ff69e517844  int3
+  7ff69e517845  int3
+  7ff69e517846  int3
+  7ff69e517847  int3
+  7ff69e517848  int3
+  7ff69e517849  int3
+  7ff69e51784a  int3
+  7ff69e51784b  int3
+  7ff69e51784c  int3
+  7ff69e51784d  int3
+  7ff69e51784e  int3
+  7ff69e51784f  int3
+  7ff69e517850  mov [rsp+10h],rbx
+  7ff69e517855  mov [rsp+18h],rsi
+  7ff69e51785a  mov [rsp+20h],rdi
+  7ff69e51785f  push rbp
+  7ff69e517860  push r14
+  7ff69e517862  push r15
+  7ff69e517864  mov rbp,rsp
+  7ff69e517867  sub rsp,70h
+  7ff69e51786b  mov rbx,rcx
+  7ff69e51786e  mov r8,[rel 7FF6A07F2040h]
+  7ff69e517875  test r8,r8
+  7ff69e517878  jne short 00007FF69E517891h
+  7ff69e51787a  lea edx,[r8+0Ch]
+  7ff69e51787e  lea rcx,[rel 7FF69FAAC1B0h]
+  7ff69e517885  call 00007FF69D97BF90h
+  7ff69e51788a  mov r8,[rel 7FF6A07F2040h]
+  7ff69e517891  cmp qword [r8+208h],0
+  7ff69e517899  jne short 00007FF69E5178B3h
+  7ff69e51789b  mov edx,0Dh
+  7ff69e5178a0  lea rcx,[rel 7FF69FAAC240h]
+  7ff69e5178a7  call 00007FF69D97BF90h
+  7ff69e5178ac  mov r8,[rel 7FF6A07F2040h]
+  7ff69e5178b3  test r8,r8
+  7ff69e5178b6  je near 00007FF69E517B08h
+  7ff69e5178bc  cmp qword [r8+208h],0
+  7ff69e5178c4  je near 00007FF69E517B08h
+  7ff69e5178ca  xor r15d,r15d
+  7ff69e5178cd  mov [rbp-50h],r15
+  7ff69e5178d1  mov [rbp-48h],r15
+  7ff69e5178d5  movzx edx,word [rbx+6]
+  7ff69e5178d9  test dx,dx
+  7ff69e5178dc  je near 00007FF69E517AA4h
+  7ff69e5178e2  lea rcx,[rdx+0Eh]
+  7ff69e5178e6  movzx eax,word [rbx]
+  7ff69e5178e9  cmp rax,rcx
+  7ff69e5178ec  jb near 00007FF69E517AA4h
+  7ff69e5178f2  add rbx,rdx
+  7ff69e5178f5  cmp dx,[rbx]
+  7ff69e5178f8  jne near 00007FF69E517AA4h
+  7ff69e5178fe  xchg ax,ax
+  7ff69e517900  movzx eax,word [rbx]
+  7ff69e517903  mov rcx,rbx
+  7ff69e517906  sub rcx,rax
+  7ff69e517909  movzx eax,word [rbx+4]
+  7ff69e51790d  test ax,ax
+  7ff69e517910  je short 00007FF69E51793Eh
+  7ff69e517912  cmp [rcx],ax
+  7ff69e517915  jbe short 00007FF69E51793Eh
+  7ff69e517917  mov esi,eax
+  7ff69e517919  add rsi,rcx
+  7ff69e51791c  je short 00007FF69E517945h
+  7ff69e51791e  cmp word [rsi],0
+  7ff69e517922  je short 00007FF69E517945h
+  7ff69e517924  mov rdi,0FFFFFFFFFFFFFFFFh
+  7ff69e51792b  nop dword [rax+rax]
+  7ff69e517930  inc rdi
+  7ff69e517933  cmp word [rsi+rdi*2],0
+  7ff69e517938  jne short 00007FF69E517930h
+  7ff69e51793a  inc edi
+  7ff69e51793c  jmp short 00007FF69E517948h
+  7ff69e51793e  lea rsi,[rel 7FF69F6F7AB8h]
+  7ff69e517945  mov edi,r15d
+  7ff69e517948  mov r14,r15
+  7ff69e51794b  mov [rbp-40h],r15
+  7ff69e51794f  mov [rbp-38h],edi
+  7ff69e517952  mov [rbp-34h],edi
+  7ff69e517955  test edi,edi
+  7ff69e517957  je short 00007FF69E51796Eh
+  7ff69e517959  lea edx,[rdi+rdi]
+  7ff69e51795c  xor ecx,ecx
+  7ff69e51795e  lea r8d,[rcx+8]
+  7ff69e517962  call 00007FF69D8D7870h
+  7ff69e517967  mov r14,rax
+  7ff69e51796a  mov [rbp-40h],rax
+  7ff69e51796e  mov [rbp-30h],r15d
+  7ff69e517972  test edi,edi
+  7ff69e517974  je short 00007FF69E517988h
+  7ff69e517976  movsxd r8,edi
+  7ff69e517979  add r8,r8
+  7ff69e51797c  mov rdx,rsi
+  7ff69e51797f  mov rcx,r14
+  7ff69e517982  call 00007FF69F5F6746h
+  7ff69e517987  nop
+  7ff69e517988  mov esi,[rbx+6]
+  7ff69e51798b  lea rax,[rbp-28h]
+  7ff69e51798f  mov [rbp+20h],rax
+  7ff69e517993  mov rax,r15
+  7ff69e517996  mov [rbp-28h],rax
+  7ff69e51799a  mov [rbp-20h],edi
+  7ff69e51799d  mov [rbp-1Ch],edi
+  7ff69e5179a0  test edi,edi
+  7ff69e5179a2  je short 00007FF69E5179B9h
+  7ff69e5179a4  lea edx,[rdi+rdi]
+  7ff69e5179a7  xor ecx,ecx
+  7ff69e5179a9  lea r8d,[rcx+8]
+  7ff69e5179ad  call 00007FF69D8D7870h
+  7ff69e5179b2  mov [rbp-28h],rax
+  7ff69e5179b6  mov edi,[rbp-20h]
+  7ff69e5179b9  mov [rbp-18h],r15d
+  7ff69e5179bd  test edi,edi
+  7ff69e5179bf  je short 00007FF69E5179D2h
+  7ff69e5179c1  movsxd r8,edi
+  7ff69e5179c4  add r8,r8
+  7ff69e5179c7  mov rdx,r14
+  7ff69e5179ca  mov rcx,rax
+  7ff69e5179cd  call 00007FF69F5F6746h
+  7ff69e5179d2  mov [rbp-14h],esi
+  7ff69e5179d5  mov [rbp-10h],r15d
+  7ff69e5179d9  test r14,r14
+  7ff69e5179dc  je short 00007FF69E5179E7h
+  7ff69e5179de  mov rcx,r14
+  7ff69e5179e1  call 00007FF69D8D7750h
+  7ff69e5179e6  nop
+  7ff69e5179e7  mov eax,[rbx+0Ah]
+  7ff69e5179ea  mov [rbp-10h],eax
+  7ff69e5179ed  movsxd rdi,[rbp-48h]
+  7ff69e5179f1  lea ecx,[rdi+1]
+  7ff69e5179f4  mov [rbp-48h],ecx
+  7ff69e5179f7  mov edx,[rbp-44h]
+  7ff69e5179fa  cmp ecx,edx
+  7ff69e5179fc  jle short 00007FF69E517A2Dh
+  7ff69e5179fe  mov r8d,1Ch
+  7ff69e517a04  call 00007FF69D887D80h
+  7ff69e517a09  mov [rbp-44h],eax
+  7ff69e517a0c  cmp qword [rbp-50h],0
+  7ff69e517a11  jne short 00007FF69E517A17h
+  7ff69e517a13  test eax,eax
+  7ff69e517a15  je short 00007FF69E517A2Dh
+  7ff69e517a17  imul edx,eax,1Ch
+  7ff69e517a1a  mov r8d,8
+  7ff69e517a20  mov rcx,[rbp-50h]
+  7ff69e517a24  call 00007FF69D8D7870h
+  7ff69e517a29  mov [rbp-50h],rax
+  7ff69e517a2d  imul rdi,1Ch
+  7ff69e517a31  add rdi,[rbp-50h]
+  7ff69e517a35  lea rdx,[rbp-28h]
+  7ff69e517a39  mov rcx,rdi
+  7ff69e517a3c  call 00007FF69D884140h
+  7ff69e517a41  mov eax,[rbp-14h]
+  7ff69e517a44  mov [rdi+14h],eax
+  7ff69e517a47  mov eax,[rbp-10h]
+  7ff69e517a4a  mov [rdi+18h],eax
+  7ff69e517a4d  mov [rbp-20h],r15
+  7ff69e517a51  mov rcx,[rbp-28h]
+  7ff69e517a55  test rcx,rcx
+  7ff69e517a58  je short 00007FF69E517A60h
+  7ff69e517a5a  call 00007FF69D8D7750h
+  7ff69e517a5f  nop
+  7ff69e517a60  movzx eax,word [rbx]
+  7ff69e517a63  mov rdx,rbx
+  7ff69e517a66  sub rdx,rax
+  7ff69e517a69  movzx r8d,word [rbx+2]
+  7ff69e517a6e  test r8w,r8w
+  7ff69e517a72  je short 00007FF69E517A91h
+  7ff69e517a74  lea rcx,[r8+0Eh]
+  7ff69e517a78  movzx eax,word [rdx]
+  7ff69e517a7b  cmp rax,rcx
+  7ff69e517a7e  jb short 00007FF69E517A91h
+  7ff69e517a80  lea rax,[r8+rdx]
+  7ff69e517a84  mov rbx,r15
+  7ff69e517a87  cmp r8w,[rax]
+  7ff69e517a8b  cmove rbx,rax
+  7ff69e517a8f  jmp short 00007FF69E517A94h
+  7ff69e517a91  mov rbx,r15
+  7ff69e517a94  test rbx,rbx
+  7ff69e517a97  jne near 00007FF69E517900h
+  7ff69e517a9d  mov r8,[rel 7FF6A07F2040h]
+  7ff69e517aa4  lea rdx,[rbp-50h]
+  7ff69e517aa8  mov rcx,[r8+208h]
+  7ff69e517aaf  call 00007FF69ECC6520h
+  7ff69e517ab4  nop
+  7ff69e517ab5  movsxd rsi,[rbp-48h]
+  7ff69e517ab9  test rsi,rsi
+  7ff69e517abc  jle short 00007FF69E517AF5h
+  7ff69e517abe  mov rdi,r15
+  7ff69e517ac1  nop dword [rax]
+  7ff69e517ac5  nop word [rax+rax]
+  7ff69e517ad0  mov rbx,[rbp-50h]
+  7ff69e517ad4  mov [rbx+rdi+8],r15
+  7ff69e517ad9  mov rcx,[rbx+rdi]
+  7ff69e517add  test rcx,rcx
+  7ff69e517ae0  je short 00007FF69E517AEBh
+  7ff69e517ae2  call 00007FF69D8D7750h
+  7ff69e517ae7  mov [rbx+rdi],r15
+  7ff69e517aeb  add rdi,1Ch
+  7ff69e517aef  sub rsi,1
+  7ff69e517af3  jne short 00007FF69E517AD0h
+  7ff69e517af5  mov [rbp-48h],r15
+  7ff69e517af9  mov rcx,[rbp-50h]
+  7ff69e517afd  test rcx,rcx
+  7ff69e517b00  je short 00007FF69E517B08h
+  7ff69e517b02  call 00007FF69D8D7750h
+  7ff69e517b07  nop
+  7ff69e517b08  mov eax,1
+  7ff69e517b0d  lea r11,[rsp+70h]
+  7ff69e517b12  mov rbx,[r11+28h]
+  7ff69e517b16  mov rsi,[r11+30h]
+  7ff69e517b1a  mov rdi,[r11+38h]
+  7ff69e517b1e  mov rsp,r11
+  7ff69e517b21  pop r15
+  7ff69e517b23  pop r14
+  7ff69e517b25  pop rbp
+  7ff69e517b26  ret
+  7ff69e517b27  int3
+  7ff69e517b28  int3
+  7ff69e517b29  int3
+  7ff69e517b2a  int3
+  7ff69e517b2b  int3
+  7ff69e517b2c  int3
+  7ff69e517b2d  int3
+  7ff69e517b2e  int3
+  7ff69e517b2f  int3
+  7ff69e517b30  push rdi
+  7ff69e517b32  sub rsp,20h
+  7ff69e517b36  mov rdi,rcx
+  7ff69e517b39  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517b40  test rcx,rcx
+  7ff69e517b43  je near 00007FF69E517BE5h
+  7ff69e517b49  mov [rsp+30h],rbx
+  7ff69e517b4e  mov rbx,[rcx+28h]
+  7ff69e517b52  test rbx,rbx
+  7ff69e517b55  je near 00007FF69E517BE0h
+  7ff69e517b5b  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517b62  je short 00007FF69E517B8Ah
+  7ff69e517b64  call 00007FF69E6106E0h
+  7ff69e517b69  test eax,eax
+  7ff69e517b6b  je short 00007FF69E517B83h
+  7ff69e517b6d  mov rcx,rbx
+  7ff69e517b70  call 00007FF69E4DABB0h
+  7ff69e517b75  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517b7c  xor edx,edx
+  7ff69e517b7e  test rax,rax
+  7ff69e517b81  jmp short 00007FF69E517B93h
+  7ff69e517b83  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517b8a  xor edx,edx
+  7ff69e517b8c  cmp [rbx+910h],rdx
+  7ff69e517b93  setne dl
+  7ff69e517b96  test edx,edx
+  7ff69e517b98  je short 00007FF69E517BE0h
+  7ff69e517b9a  mov rcx,[rcx+60h]
+  7ff69e517b9e  xor edx,edx
+  7ff69e517ba0  call 00007FF69E4F9320h
+  7ff69e517ba5  mov rbx,rax
+  7ff69e517ba8  test rax,rax
+  7ff69e517bab  je short 00007FF69E517BE0h
+  7ff69e517bad  cmp byte [rdi+4],0
+  7ff69e517bb1  mov rcx,rax
+  7ff69e517bb4  je short 00007FF69E517BD3h
+  7ff69e517bb6  call 00007FF69E8D97B0h
+  7ff69e517bbb  mov rcx,rbx
+  7ff69e517bbe  call 00007FF69E8D3600h
+  7ff69e517bc3  mov rbx,[rsp+30h]
+  7ff69e517bc8  mov eax,1
+  7ff69e517bcd  add rsp,20h
+  7ff69e517bd1  pop rdi
+  7ff69e517bd2  ret
+  7ff69e517bd3  call 00007FF69E8D97B0h
+  7ff69e517bd8  mov rcx,rbx
+  7ff69e517bdb  call 00007FF69E8D32B0h
+  7ff69e517be0  mov rbx,[rsp+30h]
+  7ff69e517be5  mov eax,1
+  7ff69e517bea  add rsp,20h
+  7ff69e517bee  pop rdi
+  7ff69e517bef  ret
+  7ff69e517bf0  sub rsp,28h
+  7ff69e517bf4  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517bfb  test rcx,rcx
+  7ff69e517bfe  je short 00007FF69E517C7Fh
+  7ff69e517c00  mov [rsp+20h],rbx
+  7ff69e517c05  mov rbx,[rcx+28h]
+  7ff69e517c09  test rbx,rbx
+  7ff69e517c0c  je short 00007FF69E517C70h
+  7ff69e517c0e  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e517c15  je short 00007FF69E517C3Dh
+  7ff69e517c17  call 00007FF69E6106E0h
+  7ff69e517c1c  test eax,eax
+  7ff69e517c1e  je short 00007FF69E517C36h
+  7ff69e517c20  mov rcx,rbx
+  7ff69e517c23  call 00007FF69E4DABB0h
+  7ff69e517c28  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517c2f  xor edx,edx
+  7ff69e517c31  test rax,rax
+  7ff69e517c34  jmp short 00007FF69E517C46h
+  7ff69e517c36  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e517c3d  xor edx,edx
+  7ff69e517c3f  cmp [rbx+910h],rdx
+  7ff69e517c46  setne dl
+  7ff69e517c49  test edx,edx
+  7ff69e517c4b  je short 00007FF69E517C70h
+  7ff69e517c4d  mov rcx,[rcx+60h]
+  7ff69e517c51  xor edx,edx
+  7ff69e517c53  call 00007FF69E4F9320h
+  7ff69e517c58  mov rbx,rax
+  7ff69e517c5b  test rax,rax
+  7ff69e517c5e  je short 00007FF69E517C70h
+  7ff69e517c60  mov rcx,rax
+  7ff69e517c63  call 00007FF69E8D97B0h
+  7ff69e517c68  mov rcx,rbx
+  7ff69e517c6b  call 00007FF69E8D3600h
+  7ff69e517c70  mov rbx,[rsp+20h]
+  7ff69e517c75  mov eax,1
+  7ff69e517c7a  add rsp,28h
+  7ff69e517c7e  ret
+  7ff69e517c7f  mov eax,1
+  7ff69e517c84  add rsp,28h
+  7ff69e517c88  ret
+  7ff69e517c89  int3
+  7ff69e517c8a  int3
+  7ff69e517c8b  int3
+  7ff69e517c8c  int3
+  7ff69e517c8d  int3
+  7ff69e517c8e  int3
+  7ff69e517c8f  int3
+  7ff69e517c90  mov [rsp+8],rbx
+  7ff69e517c95  mov [rsp+10h],rsi
+  7ff69e517c9a  mov [rsp+18h],rdi
+  7ff69e517c9f  push rbp
+  7ff69e517ca0  push r12
+  7ff69e517ca2  push r13
+  7ff69e517ca4  push r14
+  7ff69e517ca6  push r15
+  7ff69e517ca8  lea rbp,[rsp-37h]
+  7ff69e517cad  sub rsp,0C0h
+  7ff69e517cb4  mov rax,[rel 7FF6A054CE28h]
+  7ff69e517cbb  xor rax,rsp
+  7ff69e517cbe  mov [rbp+27h],rax
+  7ff69e517cc2  xor r13d,r13d
+  7ff69e517cc5  mov r12d,r13d
+  7ff69e517cc8  mov [rbp-41h],r13d
+  7ff69e517ccc  mov rcx,[rel 7FF6A08BC090h]
+  7ff69e517cd3  mov [rsp+30h],r13d
+  7ff69e517cd8  mov [rsp+28h],r13
+  7ff69e517cdd  mov dword [rsp+20h],4
+  7ff69e517ce5  lea r9,[rel 7FF6A052B6B0h]
+  7ff69e517cec  lea r8,[rel 7FF69FAADEA0h]
+  7ff69e517cf3  lea edx,[r13+1]
+  7ff69e517cf7  mov rcx,[rcx+10Ch]
+  7ff69e517cfe  call 00007FF69EB61470h
+  7ff69e517d03  mov rbx,[rax]
+  7ff69e517d06  test rbx,rbx
+  7ff69e517d09  je short 00007FF69E517D2Eh
+  7ff69e517d0b  movzx eax,byte [rbx+2]
+  7ff69e517d0f  and al,3
+  7ff69e517d11  cmp al,1
+  7ff69e517d13  je short 00007FF69E517D25h
+  7ff69e517d15  lea edx,[r13+32h]
+  7ff69e517d19  lea rcx,[rel 7FF69FA88FF0h]
+  7ff69e517d20  call 00007FF69D97BF90h
+  7ff69e517d25  mov r15d,[rbx+4]
+  7ff69e517d29  test r15d,r15d
+  7ff69e517d2c  jne short 00007FF69E517D34h
+  7ff69e517d2e  mov r15d,0Ah
+  7ff69e517d34  mov edx,8
+  7ff69e517d39  mov ecx,194h
+  7ff69e517d3e  call 00007FF69D8D77D0h
+  7ff69e517d43  mov rbx,rax
+  7ff69e517d46  mov [rbp-41h],rax
+  7ff69e517d4a  test rax,rax
+  7ff69e517d4d  je near 00007FF69E517DECh
+  7ff69e517d53  mov rcx,rax
+  7ff69e517d56  call 00007FF69EEC25E0h
+  7ff69e517d5b  lea rax,[rel 7FF69FA77530h]
+  7ff69e517d62  mov [rbx],rax
+  7ff69e517d65  mov [rbx+110h],r13
+  7ff69e517d6c  mov [rbx+118h],r13
+  7ff69e517d73  mov [rbx+120h],r13d
+  7ff69e517d7a  mov [rbx+124h],r13
+  7ff69e517d81  mov [rbx+12Ch],r13
+  7ff69e517d88  mov [rbx+134h],r13d
+  7ff69e517d8f  mov [rbx+138h],r13
+  7ff69e517d96  mov [rbx+140h],r13
+  7ff69e517d9d  mov [rbx+148h],r13d
+  7ff69e517da4  mov [rbx+14Ch],r13
+  7ff69e517dab  mov [rbx+154h],r13
+  7ff69e517db2  mov [rbx+15Ch],r13
+  7ff69e517db9  mov [rbx+164h],r13d
+  7ff69e517dc0  mov [rbx+168h],r13
+  7ff69e517dc7  mov [rbx+170h],r13
+  7ff69e517dce  mov [rbx+178h],r13
+  7ff69e517dd5  mov [rbx+180h],r13
+  7ff69e517ddc  mov [rbx+188h],r13
+  7ff69e517de3  mov [rbx+190h],r13d
+  7ff69e517dea  jmp short 00007FF69E517DEFh
+  7ff69e517dec  mov rbx,r13
+  7ff69e517def  mov [rbp-29h],r13
+  7ff69e517df3  mov [rbp-21h],r13
+  7ff69e517df7  mov [rbp-19h],r13d
+  7ff69e517dfb  mov [rbp-15h],r13
+  7ff69e517dff  mov [rbp-0Dh],r13
+  7ff69e517e03  mov [rbp-5],r13d
+  7ff69e517e07  mov [rbp+3],r13d
+  7ff69e517e0b  mov edx,2
+  7ff69e517e10  mov r8d,89Dh
+  7ff69e517e16  lea rcx,[rbp-29h]
+  7ff69e517e1a  call 00007FF69F03CE40h
+  7ff69e517e1f  nop
+  7ff69e517e20  lea rcx,[rbp-29h]
+  7ff69e517e24  call 00007FF69F04A9C0h
+  7ff69e517e29  mov rsi,rax
+  7ff69e517e2c  lea rdi,[rbx+110h]
+  7ff69e517e33  lea r14,[rel 7FF69F6F7AB8h]
+  7ff69e517e3a  cmp rdi,rax
+  7ff69e517e3d  je short 00007FF69E517E8Bh
+  7ff69e517e3f  mov edx,[rax+8]
+  7ff69e517e42  mov [rdi+0Ch],edx
+  7ff69e517e45  mov [rdi+8],edx
+  7ff69e517e48  mov rcx,[rdi]
+  7ff69e517e4b  test rcx,rcx
+  7ff69e517e4e  jne short 00007FF69E517E54h
+  7ff69e517e50  test edx,edx
+  7ff69e517e52  je short 00007FF69E517E8Bh
+  7ff69e517e54  add edx,edx
+  7ff69e517e56  mov r8d,8
+  7ff69e517e5c  call 00007FF69D8D7870h
+  7ff69e517e61  mov [rdi],rax
+  7ff69e517e64  mov edx,[rdi+8]
+  7ff69e517e67  test edx,edx
+  7ff69e517e69  je short 00007FF69E517E8Bh
+  7ff69e517e6b  cmp dword [rsi+8],0
+  7ff69e517e6f  je short 00007FF69E517E76h
+  7ff69e517e71  mov rax,[rsi]
+  7ff69e517e74  jmp short 00007FF69E517E79h
+  7ff69e517e76  mov rax,r14
+  7ff69e517e79  movsxd r8,edx
+  7ff69e517e7c  add r8,r8
+  7ff69e517e7f  mov rdx,rax
+  7ff69e517e82  mov rcx,[rdi]
+  7ff69e517e85  call 00007FF69F5F6746h
+  7ff69e517e8a  nop
+  7ff69e517e8b  mov [rbp-0Dh],r13
+  7ff69e517e8f  mov rcx,[rbp-15h]
+  7ff69e517e93  test rcx,rcx
+  7ff69e517e96  je short 00007FF69E517EA1h
+  7ff69e517e98  call 00007FF69D8D7750h
+  7ff69e517e9d  mov [rbp-15h],r13
+  7ff69e517ea1  mov [rbp-21h],r13
+  7ff69e517ea5  mov rcx,[rbp-29h]
+  7ff69e517ea9  test rcx,rcx
+  7ff69e517eac  je short 00007FF69E517EB4h
+  7ff69e517eae  call 00007FF69D8D7750h
+  7ff69e517eb3  nop
+  7ff69e517eb4  mov [rbp-29h],r13
+  7ff69e517eb8  mov [rbp-21h],r13
+  7ff69e517ebc  mov [rbp-19h],r13d
+  7ff69e517ec0  mov [rbp-15h],r13
+  7ff69e517ec4  mov [rbp-0Dh],r13
+  7ff69e517ec8  mov [rbp-5],r13d
+  7ff69e517ecc  mov [rbp+3],r13d
+  7ff69e517ed0  mov edx,2
+  7ff69e517ed5  mov r8d,89Eh
+  7ff69e517edb  lea rcx,[rbp-29h]
+  7ff69e517edf  call 00007FF69F03CE40h
+  7ff69e517ee4  nop
+  7ff69e517ee5  lea rcx,[rbp-29h]
+  7ff69e517ee9  call 00007FF69F04A9C0h
+  7ff69e517eee  mov rsi,rax
+  7ff69e517ef1  lea rdi,[rbx+124h]
+  7ff69e517ef8  cmp rdi,rax
+  7ff69e517efb  je short 00007FF69E517F49h
+  7ff69e517efd  mov edx,[rax+8]
+  7ff69e517f00  mov [rdi+0Ch],edx
+  7ff69e517f03  mov [rdi+8],edx
+  7ff69e517f06  mov rcx,[rdi]
+  7ff69e517f09  test rcx,rcx
+  7ff69e517f0c  jne short 00007FF69E517F12h
+  7ff69e517f0e  test edx,edx
+  7ff69e517f10  je short 00007FF69E517F49h
+  7ff69e517f12  add edx,edx
+  7ff69e517f14  mov r8d,8
+  7ff69e517f1a  call 00007FF69D8D7870h
+  7ff69e517f1f  mov [rdi],rax
+  7ff69e517f22  mov edx,[rdi+8]
+  7ff69e517f25  test edx,edx
+  7ff69e517f27  je short 00007FF69E517F49h
+  7ff69e517f29  cmp dword [rsi+8],0
+  7ff69e517f2d  je short 00007FF69E517F34h
+  7ff69e517f2f  mov rax,[rsi]
+  7ff69e517f32  jmp short 00007FF69E517F37h
+  7ff69e517f34  mov rax,r14
+  7ff69e517f37  movsxd r8,edx
+  7ff69e517f3a  add r8,r8
+  7ff69e517f3d  mov rdx,rax
+  7ff69e517f40  mov rcx,[rdi]
+  7ff69e517f43  call 00007FF69F5F6746h
+  7ff69e517f48  nop
+  7ff69e517f49  mov [rbp-0Dh],r13
+  7ff69e517f4d  mov rcx,[rbp-15h]
+  7ff69e517f51  test rcx,rcx
+  7ff69e517f54  je short 00007FF69E517F5Fh
+  7ff69e517f56  call 00007FF69D8D7750h
+  7ff69e517f5b  mov [rbp-15h],r13
+  7ff69e517f5f  mov [rbp-21h],r13
+  7ff69e517f63  mov rcx,[rbp-29h]
+  7ff69e517f67  test rcx,rcx
+  7ff69e517f6a  je short 00007FF69E517F72h
+  7ff69e517f6c  call 00007FF69D8D7750h
+  7ff69e517f71  nop
+  7ff69e517f72  mov [rbp-29h],r13
+  7ff69e517f76  mov [rbp-21h],r13
+  7ff69e517f7a  mov [rbp-19h],r13d
+  7ff69e517f7e  mov [rbp-15h],r13
+  7ff69e517f82  mov [rbp-0Dh],r13
+  7ff69e517f86  mov [rbp-5],r13d
+  7ff69e517f8a  mov [rbp+3],r13d
+  7ff69e517f8e  mov edx,2
+  7ff69e517f93  mov r8d,89Fh
+  7ff69e517f99  lea rcx,[rbp-29h]
+  7ff69e517f9d  call 00007FF69F03CE40h
+  7ff69e517fa2  nop
+  7ff69e517fa3  lea rcx,[rbp-29h]
+  7ff69e517fa7  call 00007FF69F04A9C0h
+  7ff69e517fac  mov rsi,rax
+  7ff69e517faf  lea rdi,[rbx+138h]
+  7ff69e517fb6  cmp rdi,rax
+  7ff69e517fb9  je short 00007FF69E518007h
+  7ff69e517fbb  mov edx,[rax+8]
+  7ff69e517fbe  mov [rdi+0Ch],edx
+  7ff69e517fc1  mov [rdi+8],edx
+  7ff69e517fc4  mov rcx,[rdi]
+  7ff69e517fc7  test rcx,rcx
+  7ff69e517fca  jne short 00007FF69E517FD0h
+  7ff69e517fcc  test edx,edx
+  7ff69e517fce  je short 00007FF69E518007h
+  7ff69e517fd0  add edx,edx
+  7ff69e517fd2  mov r8d,8
+  7ff69e517fd8  call 00007FF69D8D7870h
+  7ff69e517fdd  mov [rdi],rax
+  7ff69e517fe0  mov edx,[rdi+8]
+  7ff69e517fe3  test edx,edx
+  7ff69e517fe5  je short 00007FF69E518007h
+  7ff69e517fe7  cmp dword [rsi+8],0
+  7ff69e517feb  je short 00007FF69E517FF2h
+  7ff69e517fed  mov rax,[rsi]
+  7ff69e517ff0  jmp short 00007FF69E517FF5h
+  7ff69e517ff2  mov rax,r14
+  7ff69e517ff5  movsxd r8,edx
+  7ff69e517ff8  add r8,r8
+  7ff69e517ffb  mov rdx,rax
+  7ff69e517ffe  mov rcx,[rdi]
+  7ff69e518001  call 00007FF69F5F6746h
+  7ff69e518006  nop
+  7ff69e518007  mov [rbp-0Dh],r13
+  7ff69e51800b  mov rcx,[rbp-15h]
+  7ff69e51800f  test rcx,rcx
+  7ff69e518012  je short 00007FF69E51801Dh
+  7ff69e518014  call 00007FF69D8D7750h
+  7ff69e518019  mov [rbp-15h],r13
+  7ff69e51801d  mov [rbp-21h],r13
+  7ff69e518021  mov rcx,[rbp-29h]
+  7ff69e518025  test rcx,rcx
+  7ff69e518028  je short 00007FF69E518030h
+  7ff69e51802a  call 00007FF69D8D7750h
+  7ff69e51802f  nop
+  7ff69e518030  mov [rbp-29h],r13
+  7ff69e518034  mov [rbp-21h],r13
+  7ff69e518038  mov [rbp-19h],r13d
+  7ff69e51803c  mov [rbp-15h],r13
+  7ff69e518040  mov [rbp-0Dh],r13
+  7ff69e518044  mov [rbp-5],r13d
+  7ff69e518048  mov [rbp+3],r13d
+  7ff69e51804c  mov edx,2
+  7ff69e518051  mov r8d,8A0h
+  7ff69e518057  lea rcx,[rbp-29h]
+  7ff69e51805b  call 00007FF69F03CE40h
+  7ff69e518060  nop
+  7ff69e518061  lea rcx,[rbp-29h]
+  7ff69e518065  call 00007FF69F04A9C0h
+  7ff69e51806a  mov rsi,rax
+  7ff69e51806d  lea rdi,[rbx+14Ch]
+  7ff69e518074  cmp rdi,rax
+  7ff69e518077  je short 00007FF69E5180C5h
+  7ff69e518079  mov edx,[rax+8]
+  7ff69e51807c  mov [rdi+0Ch],edx
+  7ff69e51807f  mov [rdi+8],edx
+  7ff69e518082  mov rcx,[rdi]
+  7ff69e518085  test rcx,rcx
+  7ff69e518088  jne short 00007FF69E51808Eh
+  7ff69e51808a  test edx,edx
+  7ff69e51808c  je short 00007FF69E5180C5h
+  7ff69e51808e  add edx,edx
+  7ff69e518090  mov r8d,8
+  7ff69e518096  call 00007FF69D8D7870h
+  7ff69e51809b  mov [rdi],rax
+  7ff69e51809e  mov edx,[rdi+8]
+  7ff69e5180a1  test edx,edx
+  7ff69e5180a3  je short 00007FF69E5180C5h
+  7ff69e5180a5  cmp dword [rsi+8],0
+  7ff69e5180a9  je short 00007FF69E5180B0h
+  7ff69e5180ab  mov rax,[rsi]
+  7ff69e5180ae  jmp short 00007FF69E5180B3h
+  7ff69e5180b0  mov rax,r14
+  7ff69e5180b3  movsxd r8,edx
+  7ff69e5180b6  add r8,r8
+  7ff69e5180b9  mov rdx,rax
+  7ff69e5180bc  mov rcx,[rdi]
+  7ff69e5180bf  call 00007FF69F5F6746h
+  7ff69e5180c4  nop
+  7ff69e5180c5  mov [rbp-0Dh],r13
+  7ff69e5180c9  mov rcx,[rbp-15h]
+  7ff69e5180cd  test rcx,rcx
+  7ff69e5180d0  je short 00007FF69E5180DBh
+  7ff69e5180d2  call 00007FF69D8D7750h
+  7ff69e5180d7  mov [rbp-15h],r13
+  7ff69e5180db  mov [rbp-21h],r13
+  7ff69e5180df  mov rcx,[rbp-29h]
+  7ff69e5180e3  test rcx,rcx
+  7ff69e5180e6  je short 00007FF69E5180EEh
+  7ff69e5180e8  call 00007FF69D8D7750h
+  7ff69e5180ed  nop
+  7ff69e5180ee  mov [rbp-29h],r13
+  7ff69e5180f2  mov [rbp-21h],r13
+  7ff69e5180f6  mov [rbp-19h],r13d
+  7ff69e5180fa  mov [rbp-15h],r13
+  7ff69e5180fe  mov [rbp-0Dh],r13
+  7ff69e518102  mov [rbp-5],r13d
+  7ff69e518106  mov [rbp+3],r13d
+  7ff69e51810a  mov edx,2
+  7ff69e51810f  mov r8d,50Ch
+  7ff69e518115  lea rcx,[rbp-29h]
+  7ff69e518119  call 00007FF69F03CE40h
+  7ff69e51811e  nop
+  7ff69e51811f  lea rcx,[rbp-29h]
+  7ff69e518123  call 00007FF69F04A9C0h
+  7ff69e518128  mov rsi,rax
+  7ff69e51812b  lea rdi,[rbx+168h]
+  7ff69e518132  cmp rdi,rax
+  7ff69e518135  je short 00007FF69E51817Eh
+  7ff69e518137  mov edx,[rax+8]
+  7ff69e51813a  mov [rdi+0Ch],edx
+  7ff69e51813d  mov [rdi+8],edx
+  7ff69e518140  mov rcx,[rdi]
+  7ff69e518143  test rcx,rcx
+  7ff69e518146  jne short 00007FF69E51814Ch
+  7ff69e518148  test edx,edx
+  7ff69e51814a  je short 00007FF69E51817Eh
+  7ff69e51814c  add edx,edx
+  7ff69e51814e  mov r8d,8
+  7ff69e518154  call 00007FF69D8D7870h
+  7ff69e518159  mov [rdi],rax
+  7ff69e51815c  mov edx,[rdi+8]
+  7ff69e51815f  test edx,edx
+  7ff69e518161  je short 00007FF69E51817Eh
+  7ff69e518163  cmp dword [rsi+8],0
+  7ff69e518167  je short 00007FF69E51816Ch
+  7ff69e518169  mov r14,[rsi]
+  7ff69e51816c  movsxd r8,edx
+  7ff69e51816f  add r8,r8
+  7ff69e518172  mov rdx,r14
+  7ff69e518175  mov rcx,[rdi]
+  7ff69e518178  call 00007FF69F5F6746h
+  7ff69e51817d  nop
+  7ff69e51817e  mov [rbp-0Dh],r13
+  7ff69e518182  mov rcx,[rbp-15h]
+  7ff69e518186  test rcx,rcx
+  7ff69e518189  je short 00007FF69E518194h
+  7ff69e51818b  call 00007FF69D8D7750h
+  7ff69e518190  mov [rbp-15h],r13
+  7ff69e518194  mov [rbp-21h],r13
+  7ff69e518198  mov rcx,[rbp-29h]
+  7ff69e51819c  test rcx,rcx
+  7ff69e51819f  je short 00007FF69E5181A7h
+  7ff69e5181a1  call 00007FF69D8D7750h
+  7ff69e5181a6  nop
+  7ff69e5181a7  mov [rbx+160h],r15d
+  7ff69e5181ae  lea rdi,[rel 7FF69FAAFB80h]
+  7ff69e5181b5  mov [rbp-29h],rdi
+  7ff69e5181b9  lea rsi,[rel 7FF69E51BCF0h]
+  7ff69e5181c0  mov [rbp-21h],rsi
+  7ff69e5181c4  mov byte [rbp-19h],1
+  7ff69e5181c8  movzx eax,byte [rbp-49h]
+  7ff69e5181cc  mov [rbp-18h],al
+  7ff69e5181cf  lea rax,[rbp-29h]
+  7ff69e5181d3  mov [rbp+0Fh],rax
+  7ff69e5181d7  lea rcx,[rbx+8]
+  7ff69e5181db  lea rdx,[rbp-29h]
+  7ff69e5181df  call 00007FF69E496E40h
+  7ff69e5181e4  mov rcx,[rbp+0Fh]
+  7ff69e5181e8  test rcx,rcx
+  7ff69e5181eb  je short 00007FF69E5181FDh
+  7ff69e5181ed  mov rax,[rcx]
+  7ff69e5181f0  lea rdx,[rbp-29h]
+  7ff69e5181f4  cmp rcx,rdx
+  7ff69e5181f7  setne dl
+  7ff69e5181fa  call qword [rax+20h]
+  7ff69e5181fd  mov [rbp-29h],rdi
+  7ff69e518201  mov [rbp-21h],rsi
+  7ff69e518205  mov byte [rbp-19h],0
+  7ff69e518209  movzx eax,byte [rbp-49h]
+  7ff69e51820d  mov [rbp-18h],al
+  7ff69e518210  lea rax,[rbp-29h]
+  7ff69e518214  mov [rbp+0Fh],rax
+  7ff69e518218  lea rcx,[rbx+48h]
+  7ff69e51821c  lea rdx,[rbp-29h]
+  7ff69e518220  call 00007FF69E496E40h
+  7ff69e518225  mov rcx,[rbp+0Fh]
+  7ff69e518229  test rcx,rcx
+  7ff69e51822c  je short 00007FF69E51823Eh
+  7ff69e51822e  mov rax,[rcx]
+  7ff69e518231  lea r8,[rbp-29h]
+  7ff69e518235  cmp rcx,r8
+  7ff69e518238  setne dl
+  7ff69e51823b  call qword [rax+20h]
+  7ff69e51823e  mov rcx,rbx
+  7ff69e518241  call 00007FF69EEDE630h
+  7ff69e518246  mov edi,eax
+  7ff69e518248  mov edx,8
+  7ff69e51824d  lea ecx,[rdx+50h]
+  7ff69e518250  call 00007FF69D8D77D0h
+  7ff69e518255  mov rbx,rax
+  7ff69e518258  mov [rbp-39h],rax
+  7ff69e51825c  test rax,rax
+  7ff69e51825f  je short 00007FF69E5182C6h
+  7ff69e518261  lea rax,[rel 7FF69FAAFBB8h]
+  7ff69e518268  mov [rbp-29h],rax
+  7ff69e51826c  lea rax,[rel 7FF69EEC6CF0h]
+  7ff69e518273  mov [rbp-21h],rax
+  7ff69e518277  mov [rbp-19h],edi
+  7ff69e51827a  lea rax,[rbp-29h]
+  7ff69e51827e  mov [rbp+0Fh],rax
+  7ff69e518282  mov r12d,1
+  7ff69e518288  mov [rbp-41h],r12d
+  7ff69e51828c  mov rcx,rbx
+  7ff69e51828f  call 00007FF69F066230h
+  7ff69e518294  nop
+  7ff69e518295  lea rax,[rel 7FF69FA89B98h]
+  7ff69e51829c  mov [rbx],rax
+  7ff69e51829f  lea rdi,[rbx+18h]
+  7ff69e5182a3  mov [rbp-31h],rdi
+  7ff69e5182a7  mov [rdi+38h],r13
+  7ff69e5182ab  mov rcx,[rbp+0Fh]
+  7ff69e5182af  test rcx,rcx
+  7ff69e5182b2  je short 00007FF69E5182C4h
+  7ff69e5182b4  mov rax,[rcx]
+  7ff69e5182b7  mov rdx,rdi
+  7ff69e5182ba  call qword [rax]
+  7ff69e5182bc  mov [rdi+38h],rax
+  7ff69e5182c0  mov rcx,[rbp+0Fh]
+  7ff69e5182c4  jmp short 00007FF69E5182CDh
+  7ff69e5182c6  mov rbx,r13
+  7ff69e5182c9  mov rcx,[rbp+0Fh]
+  7ff69e5182cd  test r12b,1
+  7ff69e5182d1  je short 00007FF69E5182EDh
+  7ff69e5182d3  test rcx,rcx
+  7ff69e5182d6  je short 00007FF69E5182EDh
+  7ff69e5182d8  mov r9,[rcx]
+  7ff69e5182db  lea rdx,[rbp-29h]
+  7ff69e5182df  cmp rcx,rdx
+  7ff69e5182e2  setne dl
+  7ff69e5182e5  call qword [r9+20h]
+  7ff69e5182e9  mov [rbp+0Fh],r13
+  7ff69e5182ed  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5182f4  add rcx,0A0h
+  7ff69e5182fb  mov rdx,[rcx]
+  7ff69e5182fe  movd xmm1,r15d
+  7ff69e518303  cvtdq2ps xmm1,xmm1
+  7ff69e518306  mov r8,rbx
+  7ff69e518309  call qword [rdx+8]
+  7ff69e51830c  mov eax,1
+  7ff69e518311  mov rcx,[rbp+27h]
+  7ff69e518315  xor rcx,rsp
+  7ff69e518318  call 00007FF69F5B4D60h
+  7ff69e51831d  lea r11,[rsp+0C0h]
+  7ff69e518325  mov rbx,[r11+30h]
+  7ff69e518329  mov rsi,[r11+38h]
+  7ff69e51832d  mov rdi,[r11+40h]
+  7ff69e518331  mov rsp,r11
+  7ff69e518334  pop r15
+  7ff69e518336  pop r14
+  7ff69e518338  pop r13
+  7ff69e51833a  pop r12
+  7ff69e51833c  pop rbp
+  7ff69e51833d  ret
+  7ff69e51833e  int3
+  7ff69e51833f  int3
+  7ff69e518340  sub rsp,28h
+  7ff69e518344  mov rdx,[rcx+4]
+  7ff69e518348  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e51834f  mov rcx,[rcx+88h]
+  7ff69e518356  call 00007FF69EB83D80h
+  7ff69e51835b  mov eax,1
+  7ff69e518360  add rsp,28h
+  7ff69e518364  ret
+  7ff69e518365  int3
+  7ff69e518366  int3
+  7ff69e518367  int3
+  7ff69e518368  int3
+  7ff69e518369  int3
+  7ff69e51836a  int3
+  7ff69e51836b  int3
+  7ff69e51836c  int3
+  7ff69e51836d  int3
+  7ff69e51836e  int3
+  7ff69e51836f  int3
+  7ff69e518370  mov [rsp+8],rbx
+  7ff69e518375  push rdi
+  7ff69e518376  sub rsp,80h
+  7ff69e51837d  mov rax,[rel 7FF6A07F2040h]
+  7ff69e518384  mov rdi,rcx
+  7ff69e518387  test rax,rax
+  7ff69e51838a  je near 00007FF69E51848Ch
+  7ff69e518390  cmp qword [rax+400h],0
+  7ff69e518398  je near 00007FF69E51848Ch
+  7ff69e51839e  mov rax,[rel 7FF6A08BC090h]
+  7ff69e5183a5  lea r9,[rel 7FF6A052B6B0h]
+  7ff69e5183ac  mov dword [rsp+30h],2
+  7ff69e5183b4  lea r8,[rel 7FF69FAAA610h]
+  7ff69e5183bb  mov ebx,1
+  7ff69e5183c0  mov dword [rsp+60h],10000h
+  7ff69e5183c8  mov edx,ebx
+  7ff69e5183ca  mov dword [rsp+6Ch],10000h
+  7ff69e5183d2  mov rcx,[rax+10Ch]
+  7ff69e5183d9  mov eax,[rdi+8]
+  7ff69e5183dc  mov [rsp+64h],eax
+  7ff69e5183e0  mov eax,[rdi+0Ch]
+  7ff69e5183e3  mov [rsp+70h],eax
+  7ff69e5183e7  lea rax,[rsp+60h]
+  7ff69e5183ec  mov [rsp+28h],rax
+  7ff69e5183f1  mov dword [rsp+20h],16h
+  7ff69e5183f9  call 00007FF69EB61470h
+  7ff69e5183fe  mov rcx,[rax]
+  7ff69e518401  test rcx,rcx
+  7ff69e518404  je short 00007FF69E518416h
+  7ff69e518406  lea rdx,[rsp+40h]
+  7ff69e51840b  call 00007FF69EB51E20h
+  7ff69e518410  movss xmm0,[rax]
+  7ff69e518414  jmp short 00007FF69E51842Fh
+  7ff69e518416  xorps xmm0,xmm0
+  7ff69e518419  mov qword [rsp+40h],0
+  7ff69e518422  mov dword [rsp+48h],0
+  7ff69e51842a  lea rax,[rsp+40h]
+  7ff69e51842f  mov ecx,[rdi+10h]
+  7ff69e518432  lea rdx,[rsp+50h]
+  7ff69e518437  mov r9d,[rdi+0Ch]
+  7ff69e51843b  mov r8d,[rdi+8]
+  7ff69e51843f  mov [rsp+28h],ecx
+  7ff69e518443  mov ecx,[rdi+4]
+  7ff69e518446  movss [rsp+50h],xmm0
+  7ff69e51844c  movss xmm0,[rax+4]
+  7ff69e518451  mov [rsp+20h],ecx
+  7ff69e518455  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e51845c  movss [rsp+54h],xmm0
+  7ff69e518462  movss xmm1,[rax+8]
+  7ff69e518467  movss [rsp+58h],xmm1
+  7ff69e51846d  mov rcx,[rcx+400h]
+  7ff69e518474  call 00007FF69EC0BE00h
+  7ff69e518479  mov eax,ebx
+  7ff69e51847b  mov rbx,[rsp+90h]
+  7ff69e518483  add rsp,80h
+  7ff69e51848a  pop rdi
+  7ff69e51848b  ret
+  7ff69e51848c  mov rbx,[rsp+90h]
+  7ff69e518494  mov eax,1
+  7ff69e518499  add rsp,80h
+  7ff69e5184a0  pop rdi
+  7ff69e5184a1  ret
+  7ff69e5184a2  int3
+  7ff69e5184a3  int3
+  7ff69e5184a4  int3
+  7ff69e5184a5  int3
+  7ff69e5184a6  int3
+  7ff69e5184a7  int3
+  7ff69e5184a8  int3
+  7ff69e5184a9  int3
+  7ff69e5184aa  int3
+  7ff69e5184ab  int3
+  7ff69e5184ac  int3
+  7ff69e5184ad  int3
+  7ff69e5184ae  int3
+  7ff69e5184af  int3
+  7ff69e5184b0  sub rsp,28h
+  7ff69e5184b4  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5184bb  mov rdx,rcx
+  7ff69e5184be  test rax,rax
+  7ff69e5184c1  je short 00007FF69E5184DFh
+  7ff69e5184c3  mov rcx,[rax+400h]
+  7ff69e5184ca  test rcx,rcx
+  7ff69e5184cd  je short 00007FF69E5184DFh
+  7ff69e5184cf  mov r9d,[rdx+4]
+  7ff69e5184d3  mov r8d,[rdx+0Ch]
+  7ff69e5184d7  mov edx,[rdx+8]
+  7ff69e5184da  call 00007FF69EBF29E0h
+  7ff69e5184df  mov eax,1
+  7ff69e5184e4  add rsp,28h
+  7ff69e5184e8  ret
+  7ff69e5184e9  int3
+  7ff69e5184ea  int3
+  7ff69e5184eb  int3
+  7ff69e5184ec  int3
+  7ff69e5184ed  int3
+  7ff69e5184ee  int3
+  7ff69e5184ef  int3
+  7ff69e5184f0  sub rsp,38h
+  7ff69e5184f4  mov rax,[rel 7FF6A07F2040h]
+  7ff69e5184fb  test rax,rax
+  7ff69e5184fe  je short 00007FF69E518526h
+  7ff69e518500  mov r10,[rax+400h]
+  7ff69e518507  test r10,r10
+  7ff69e51850a  je short 00007FF69E518526h
+  7ff69e51850c  mov eax,[rcx+10h]
+  7ff69e51850f  mov r9d,[rcx+4]
+  7ff69e518513  mov r8d,[rcx+0Ch]
+  7ff69e518517  mov edx,[rcx+8]
+  7ff69e51851a  mov rcx,r10
+  7ff69e51851d  mov [rsp+20h],eax
+  7ff69e518521  call 00007FF69EBF1A20h
+  7ff69e518526  mov eax,1
+  7ff69e51852b  add rsp,38h
+  7ff69e51852f  ret
+  7ff69e518530  sub rsp,78h
+  7ff69e518534  test rcx,rcx
+  7ff69e518537  jne short 00007FF69E518551h
+  7ff69e518539  mov edx,16Ch
+  7ff69e51853e  lea rcx,[rel 7FF69FAAE5E0h]
+  7ff69e518545  call 00007FF69D97BF90h
+  7ff69e51854a  xor eax,eax
+  7ff69e51854c  add rsp,78h
+  7ff69e518550  ret
+  7ff69e518551  mov rax,[rel 7FF6A07F2040h]
+  7ff69e518558  test rax,rax
+  7ff69e51855b  je short 00007FF69E518574h
+  7ff69e51855d  mov r8,[rax+398h]
+  7ff69e518564  test r8,r8
+  7ff69e518567  je short 00007FF69E518574h
+  7ff69e518569  mov rdx,rcx
+  7ff69e51856c  mov rcx,r8
+  7ff69e51856f  call 00007FF69EB30000h
+  7ff69e518574  lea rax,[rsp+20h]
+  7ff69e518579  mov [rsp+80h],rax
+  7ff69e518581  xor eax,eax
+  7ff69e518583  mov [rsp+20h],rax
+  7ff69e518588  mov [rsp+28h],rax
+  7ff69e51858d  mov [rsp+30h],eax
+  7ff69e518591  mov [rsp+34h],rax
+  7ff69e518596  mov [rsp+3Ch],rax
+  7ff69e51859b  mov [rsp+44h],eax
+  7ff69e51859f  mov [rsp+4Ch],eax
+  7ff69e5185a3  lea edx,[rax+2]
+  7ff69e5185a6  mov r8d,1E6h
+  7ff69e5185ac  lea rcx,[rsp+20h]
+  7ff69e5185b1  call 00007FF69F03CE40h
+  7ff69e5185b6  nop
+  7ff69e5185b7  mov edx,0FFFFFFFFh
+  7ff69e5185bc  lea rcx,[rsp+20h]
+  7ff69e5185c1  call 00007FF69F03DD70h
+  7ff69e5185c6  mov eax,1
+  7ff69e5185cb  add rsp,78h
+  7ff69e5185cf  ret
+  7ff69e5185d0  push rdi
+  7ff69e5185d2  sub rsp,20h
+  7ff69e5185d6  mov rdi,rcx
+  7ff69e5185d9  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5185e0  test rcx,rcx
+  7ff69e5185e3  je near 00007FF69E518673h
+  7ff69e5185e9  mov [rsp+30h],rbx
+  7ff69e5185ee  mov rbx,[rcx+28h]
+  7ff69e5185f2  test rbx,rbx
+  7ff69e5185f5  je short 00007FF69E518663h
+  7ff69e5185f7  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e5185fe  je short 00007FF69E518626h
+  7ff69e518600  call 00007FF69E6106E0h
+  7ff69e518605  test eax,eax
+  7ff69e518607  je short 00007FF69E51861Fh
+  7ff69e518609  mov rcx,rbx
+  7ff69e51860c  call 00007FF69E4F83F0h
+  7ff69e518611  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518618  xor edx,edx
+  7ff69e51861a  test rax,rax
+  7ff69e51861d  jmp short 00007FF69E51862Fh
+  7ff69e51861f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518626  xor edx,edx
+  7ff69e518628  cmp [rbx+1F0h],rdx
+  7ff69e51862f  setne dl
+  7ff69e518632  test edx,edx
+  7ff69e518634  je short 00007FF69E518663h
+  7ff69e518636  mov rcx,[rcx+28h]
+  7ff69e51863a  call 00007FF69E4F83F0h
+  7ff69e51863f  mov rbx,rax
+  7ff69e518642  test rax,rax
+  7ff69e518645  jne short 00007FF69E518658h
+  7ff69e518647  mov edx,0C6h
+  7ff69e51864c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518653  call 00007FF69D97BF90h
+  7ff69e518658  mov edx,[rdi+18h]
+  7ff69e51865b  mov rcx,rbx
+  7ff69e51865e  call 00007FF69F0BB930h
+  7ff69e518663  mov rbx,[rsp+30h]
+  7ff69e518668  mov eax,1
+  7ff69e51866d  add rsp,20h
+  7ff69e518671  pop rdi
+  7ff69e518672  ret
+  7ff69e518673  mov eax,1
+  7ff69e518678  add rsp,20h
+  7ff69e51867c  pop rdi
+  7ff69e51867d  ret
+  7ff69e51867e  int3
+  7ff69e51867f  int3
+  7ff69e518680  sub rsp,28h
+  7ff69e518684  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e51868b  test rcx,rcx
+  7ff69e51868e  je near 00007FF69E51871Ah
+  7ff69e518694  mov [rsp+20h],rbx
+  7ff69e518699  mov rbx,[rcx+28h]
+  7ff69e51869d  test rbx,rbx
+  7ff69e5186a0  je short 00007FF69E51870Bh
+  7ff69e5186a2  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e5186a9  je short 00007FF69E5186D1h
+  7ff69e5186ab  call 00007FF69E6106E0h
+  7ff69e5186b0  test eax,eax
+  7ff69e5186b2  je short 00007FF69E5186CAh
+  7ff69e5186b4  mov rcx,rbx
+  7ff69e5186b7  call 00007FF69E4F83F0h
+  7ff69e5186bc  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5186c3  xor edx,edx
+  7ff69e5186c5  test rax,rax
+  7ff69e5186c8  jmp short 00007FF69E5186DAh
+  7ff69e5186ca  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5186d1  xor edx,edx
+  7ff69e5186d3  cmp [rbx+1F0h],rdx
+  7ff69e5186da  setne dl
+  7ff69e5186dd  test edx,edx
+  7ff69e5186df  je short 00007FF69E51870Bh
+  7ff69e5186e1  mov rcx,[rcx+28h]
+  7ff69e5186e5  call 00007FF69E4F83F0h
+  7ff69e5186ea  mov rbx,rax
+  7ff69e5186ed  test rax,rax
+  7ff69e5186f0  jne short 00007FF69E518703h
+  7ff69e5186f2  mov edx,0C6h
+  7ff69e5186f7  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e5186fe  call 00007FF69D97BF90h
+  7ff69e518703  mov rcx,rbx
+  7ff69e518706  call 00007FF69F0965D0h
+  7ff69e51870b  mov rbx,[rsp+20h]
+  7ff69e518710  mov eax,1
+  7ff69e518715  add rsp,28h
+  7ff69e518719  ret
+  7ff69e51871a  mov eax,1
+  7ff69e51871f  add rsp,28h
+  7ff69e518723  ret
+  7ff69e518724  int3
+  7ff69e518725  int3
+  7ff69e518726  int3
+  7ff69e518727  int3
+  7ff69e518728  int3
+  7ff69e518729  int3
+  7ff69e51872a  int3
+  7ff69e51872b  int3
+  7ff69e51872c  int3
+  7ff69e51872d  int3
+  7ff69e51872e  int3
+  7ff69e51872f  int3
+  7ff69e518730  push rdi
+  7ff69e518732  sub rsp,20h
+  7ff69e518736  mov rdi,rcx
+  7ff69e518739  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518740  test rcx,rcx
+  7ff69e518743  je near 00007FF69E5187D3h
+  7ff69e518749  mov [rsp+30h],rbx
+  7ff69e51874e  mov rbx,[rcx+28h]
+  7ff69e518752  test rbx,rbx
+  7ff69e518755  je short 00007FF69E5187C3h
+  7ff69e518757  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e51875e  je short 00007FF69E518786h
+  7ff69e518760  call 00007FF69E6106E0h
+  7ff69e518765  test eax,eax
+  7ff69e518767  je short 00007FF69E51877Fh
+  7ff69e518769  mov rcx,rbx
+  7ff69e51876c  call 00007FF69E4F83F0h
+  7ff69e518771  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518778  xor edx,edx
+  7ff69e51877a  test rax,rax
+  7ff69e51877d  jmp short 00007FF69E51878Fh
+  7ff69e51877f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518786  xor edx,edx
+  7ff69e518788  cmp [rbx+1F0h],rdx
+  7ff69e51878f  setne dl
+  7ff69e518792  test edx,edx
+  7ff69e518794  je short 00007FF69E5187C3h
+  7ff69e518796  mov rcx,[rcx+28h]
+  7ff69e51879a  call 00007FF69E4F83F0h
+  7ff69e51879f  mov rbx,rax
+  7ff69e5187a2  test rax,rax
+  7ff69e5187a5  jne short 00007FF69E5187B8h
+  7ff69e5187a7  mov edx,0C6h
+  7ff69e5187ac  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e5187b3  call 00007FF69D97BF90h
+  7ff69e5187b8  mov rdx,rdi
+  7ff69e5187bb  mov rcx,rbx
+  7ff69e5187be  call 00007FF69F0AD0F0h
+  7ff69e5187c3  mov rbx,[rsp+30h]
+  7ff69e5187c8  mov eax,1
+  7ff69e5187cd  add rsp,20h
+  7ff69e5187d1  pop rdi
+  7ff69e5187d2  ret
+  7ff69e5187d3  mov eax,1
+  7ff69e5187d8  add rsp,20h
+  7ff69e5187dc  pop rdi
+  7ff69e5187dd  ret
+  7ff69e5187de  int3
+  7ff69e5187df  int3
+  7ff69e5187e0  push rdi
+  7ff69e5187e2  sub rsp,20h
+  7ff69e5187e6  mov rdi,rcx
+  7ff69e5187e9  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5187f0  test rcx,rcx
+  7ff69e5187f3  je near 00007FF69E518883h
+  7ff69e5187f9  mov [rsp+30h],rbx
+  7ff69e5187fe  mov rbx,[rcx+28h]
+  7ff69e518802  test rbx,rbx
+  7ff69e518805  je short 00007FF69E518873h
+  7ff69e518807  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e51880e  je short 00007FF69E518836h
+  7ff69e518810  call 00007FF69E6106E0h
+  7ff69e518815  test eax,eax
+  7ff69e518817  je short 00007FF69E51882Fh
+  7ff69e518819  mov rcx,rbx
+  7ff69e51881c  call 00007FF69E4F83F0h
+  7ff69e518821  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518828  xor edx,edx
+  7ff69e51882a  test rax,rax
+  7ff69e51882d  jmp short 00007FF69E51883Fh
+  7ff69e51882f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518836  xor edx,edx
+  7ff69e518838  cmp [rbx+1F0h],rdx
+  7ff69e51883f  setne dl
+  7ff69e518842  test edx,edx
+  7ff69e518844  je short 00007FF69E518873h
+  7ff69e518846  mov rcx,[rcx+28h]
+  7ff69e51884a  call 00007FF69E4F83F0h
+  7ff69e51884f  mov rbx,rax
+  7ff69e518852  test rax,rax
+  7ff69e518855  jne short 00007FF69E518868h
+  7ff69e518857  mov edx,0C6h
+  7ff69e51885c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518863  call 00007FF69D97BF90h
+  7ff69e518868  mov rdx,rdi
+  7ff69e51886b  mov rcx,rbx
+  7ff69e51886e  call 00007FF69F0A4E70h
+  7ff69e518873  mov rbx,[rsp+30h]
+  7ff69e518878  mov eax,1
+  7ff69e51887d  add rsp,20h
+  7ff69e518881  pop rdi
+  7ff69e518882  ret
+  7ff69e518883  mov eax,1
+  7ff69e518888  add rsp,20h
+  7ff69e51888c  pop rdi
+  7ff69e51888d  ret
+  7ff69e51888e  int3
+  7ff69e51888f  int3
+  7ff69e518890  sub rsp,28h
+  7ff69e518894  test rcx,rcx
+  7ff69e518897  jne short 00007FF69E5188B1h
+  7ff69e518899  mov edx,84h
+  7ff69e51889e  lea rcx,[rel 7FF69FAA07A0h]
+  7ff69e5188a5  call 00007FF69D97BF90h
+  7ff69e5188aa  xor eax,eax
+  7ff69e5188ac  add rsp,28h
+  7ff69e5188b0  ret
+  7ff69e5188b1  call 00007FF69E6CBA70h
+  7ff69e5188b6  mov eax,1
+  7ff69e5188bb  add rsp,28h
+  7ff69e5188bf  ret
+  7ff69e5188c0  push rdi
+  7ff69e5188c2  sub rsp,20h
+  7ff69e5188c6  mov rdi,rcx
+  7ff69e5188c9  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5188d0  test rcx,rcx
+  7ff69e5188d3  je near 00007FF69E518963h
+  7ff69e5188d9  mov [rsp+30h],rbx
+  7ff69e5188de  mov rbx,[rcx+28h]
+  7ff69e5188e2  test rbx,rbx
+  7ff69e5188e5  je short 00007FF69E518953h
+  7ff69e5188e7  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e5188ee  je short 00007FF69E518916h
+  7ff69e5188f0  call 00007FF69E6106E0h
+  7ff69e5188f5  test eax,eax
+  7ff69e5188f7  je short 00007FF69E51890Fh
+  7ff69e5188f9  mov rcx,rbx
+  7ff69e5188fc  call 00007FF69E4F65C0h
+  7ff69e518901  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518908  xor edx,edx
+  7ff69e51890a  test rax,rax
+  7ff69e51890d  jmp short 00007FF69E51891Fh
+  7ff69e51890f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518916  xor edx,edx
+  7ff69e518918  cmp [rbx+9F8h],rdx
+  7ff69e51891f  setne dl
+  7ff69e518922  test edx,edx
+  7ff69e518924  je short 00007FF69E518953h
+  7ff69e518926  mov rcx,[rcx+28h]
+  7ff69e51892a  call 00007FF69E4F65C0h
+  7ff69e51892f  mov rbx,rax
+  7ff69e518932  test rax,rax
+  7ff69e518935  jne short 00007FF69E518948h
+  7ff69e518937  mov edx,0C6h
+  7ff69e51893c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518943  call 00007FF69D97BF90h
+  7ff69e518948  mov rdx,rdi
+  7ff69e51894b  mov rcx,rbx
+  7ff69e51894e  call 00007FF69EC016E0h
+  7ff69e518953  mov rbx,[rsp+30h]
+  7ff69e518958  mov eax,1
+  7ff69e51895d  add rsp,20h
+  7ff69e518961  pop rdi
+  7ff69e518962  ret
+  7ff69e518963  mov eax,1
+  7ff69e518968  add rsp,20h
+  7ff69e51896c  pop rdi
+  7ff69e51896d  ret
+  7ff69e51896e  int3
+  7ff69e51896f  int3
+  7ff69e518970  push rdi
+  7ff69e518972  sub rsp,20h
+  7ff69e518976  mov rdi,rcx
+  7ff69e518979  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518980  test rcx,rcx
+  7ff69e518983  je near 00007FF69E518A13h
+  7ff69e518989  mov [rsp+30h],rbx
+  7ff69e51898e  mov rbx,[rcx+28h]
+  7ff69e518992  test rbx,rbx
+  7ff69e518995  je short 00007FF69E518A03h
+  7ff69e518997  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e51899e  je short 00007FF69E5189C6h
+  7ff69e5189a0  call 00007FF69E6106E0h
+  7ff69e5189a5  test eax,eax
+  7ff69e5189a7  je short 00007FF69E5189BFh
+  7ff69e5189a9  mov rcx,rbx
+  7ff69e5189ac  call 00007FF69E4F6710h
+  7ff69e5189b1  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5189b8  xor edx,edx
+  7ff69e5189ba  test rax,rax
+  7ff69e5189bd  jmp short 00007FF69E5189CFh
+  7ff69e5189bf  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e5189c6  xor edx,edx
+  7ff69e5189c8  cmp [rbx+9D0h],rdx
+  7ff69e5189cf  setne dl
+  7ff69e5189d2  test edx,edx
+  7ff69e5189d4  je short 00007FF69E518A03h
+  7ff69e5189d6  mov rcx,[rcx+28h]
+  7ff69e5189da  call 00007FF69E4F6710h
+  7ff69e5189df  mov rbx,rax
+  7ff69e5189e2  test rax,rax
+  7ff69e5189e5  jne short 00007FF69E5189F8h
+  7ff69e5189e7  mov edx,0C6h
+  7ff69e5189ec  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e5189f3  call 00007FF69D97BF90h
+  7ff69e5189f8  mov rdx,rdi
+  7ff69e5189fb  mov rcx,rbx
+  7ff69e5189fe  call 00007FF69EC11D90h
+  7ff69e518a03  mov rbx,[rsp+30h]
+  7ff69e518a08  mov eax,1
+  7ff69e518a0d  add rsp,20h
+  7ff69e518a11  pop rdi
+  7ff69e518a12  ret
+  7ff69e518a13  mov eax,1
+  7ff69e518a18  add rsp,20h
+  7ff69e518a1c  pop rdi
+  7ff69e518a1d  ret
+  7ff69e518a1e  int3
+  7ff69e518a1f  int3
+  7ff69e518a20  push rdi
+  7ff69e518a22  sub rsp,20h
+  7ff69e518a26  mov rdi,rcx
+  7ff69e518a29  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518a30  test rcx,rcx
+  7ff69e518a33  je near 00007FF69E518AC3h
+  7ff69e518a39  mov [rsp+30h],rbx
+  7ff69e518a3e  mov rbx,[rcx+28h]
+  7ff69e518a42  test rbx,rbx
+  7ff69e518a45  je short 00007FF69E518AB3h
+  7ff69e518a47  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e518a4e  je short 00007FF69E518A76h
+  7ff69e518a50  call 00007FF69E6106E0h
+  7ff69e518a55  test eax,eax
+  7ff69e518a57  je short 00007FF69E518A6Fh
+  7ff69e518a59  mov rcx,rbx
+  7ff69e518a5c  call 00007FF69E483C60h
+  7ff69e518a61  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518a68  xor edx,edx
+  7ff69e518a6a  test rax,rax
+  7ff69e518a6d  jmp short 00007FF69E518A7Fh
+  7ff69e518a6f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518a76  xor edx,edx
+  7ff69e518a78  cmp [rbx+9E8h],rdx
+  7ff69e518a7f  setne dl
+  7ff69e518a82  test edx,edx
+  7ff69e518a84  je short 00007FF69E518AB3h
+  7ff69e518a86  mov rcx,[rcx+28h]
+  7ff69e518a8a  call 00007FF69E483C60h
+  7ff69e518a8f  mov rbx,rax
+  7ff69e518a92  test rax,rax
+  7ff69e518a95  jne short 00007FF69E518AA8h
+  7ff69e518a97  mov edx,0C6h
+  7ff69e518a9c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518aa3  call 00007FF69D97BF90h
+  7ff69e518aa8  mov rdx,rdi
+  7ff69e518aab  mov rcx,rbx
+  7ff69e518aae  call 00007FF69E4C1130h
+  7ff69e518ab3  mov rbx,[rsp+30h]
+  7ff69e518ab8  mov eax,1
+  7ff69e518abd  add rsp,20h
+  7ff69e518ac1  pop rdi
+  7ff69e518ac2  ret
+  7ff69e518ac3  mov eax,1
+  7ff69e518ac8  add rsp,20h
+  7ff69e518acc  pop rdi
+  7ff69e518acd  ret
+  7ff69e518ace  int3
+  7ff69e518acf  int3
+  7ff69e518ad0  push rdi
+  7ff69e518ad2  sub rsp,20h
+  7ff69e518ad6  mov rdi,rcx
+  7ff69e518ad9  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518ae0  test rcx,rcx
+  7ff69e518ae3  je near 00007FF69E518B73h
+  7ff69e518ae9  mov [rsp+30h],rbx
+  7ff69e518aee  mov rbx,[rcx+28h]
+  7ff69e518af2  test rbx,rbx
+  7ff69e518af5  je short 00007FF69E518B63h
+  7ff69e518af7  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e518afe  je short 00007FF69E518B26h
+  7ff69e518b00  call 00007FF69E6106E0h
+  7ff69e518b05  test eax,eax
+  7ff69e518b07  je short 00007FF69E518B1Fh
+  7ff69e518b09  mov rcx,rbx
+  7ff69e518b0c  call 00007FF69E483C60h
+  7ff69e518b11  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518b18  xor edx,edx
+  7ff69e518b1a  test rax,rax
+  7ff69e518b1d  jmp short 00007FF69E518B2Fh
+  7ff69e518b1f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518b26  xor edx,edx
+  7ff69e518b28  cmp [rbx+9E8h],rdx
+  7ff69e518b2f  setne dl
+  7ff69e518b32  test edx,edx
+  7ff69e518b34  je short 00007FF69E518B63h
+  7ff69e518b36  mov rcx,[rcx+28h]
+  7ff69e518b3a  call 00007FF69E483C60h
+  7ff69e518b3f  mov rbx,rax
+  7ff69e518b42  test rax,rax
+  7ff69e518b45  jne short 00007FF69E518B58h
+  7ff69e518b47  mov edx,0C6h
+  7ff69e518b4c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518b53  call 00007FF69D97BF90h
+  7ff69e518b58  mov rdx,rdi
+  7ff69e518b5b  mov rcx,rbx
+  7ff69e518b5e  call 00007FF69E4C1210h
+  7ff69e518b63  mov rbx,[rsp+30h]
+  7ff69e518b68  mov eax,1
+  7ff69e518b6d  add rsp,20h
+  7ff69e518b71  pop rdi
+  7ff69e518b72  ret
+  7ff69e518b73  mov eax,1
+  7ff69e518b78  add rsp,20h
+  7ff69e518b7c  pop rdi
+  7ff69e518b7d  ret
+  7ff69e518b7e  int3
+  7ff69e518b7f  int3
+  7ff69e518b80  push rdi
+  7ff69e518b82  sub rsp,20h
+  7ff69e518b86  mov rdi,rcx
+  7ff69e518b89  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518b90  test rcx,rcx
+  7ff69e518b93  je near 00007FF69E518C23h
+  7ff69e518b99  mov [rsp+30h],rbx
+  7ff69e518b9e  mov rbx,[rcx+28h]
+  7ff69e518ba2  test rbx,rbx
+  7ff69e518ba5  je short 00007FF69E518C13h
+  7ff69e518ba7  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e518bae  je short 00007FF69E518BD6h
+  7ff69e518bb0  call 00007FF69E6106E0h
+  7ff69e518bb5  test eax,eax
+  7ff69e518bb7  je short 00007FF69E518BCFh
+  7ff69e518bb9  mov rcx,rbx
+  7ff69e518bbc  call 00007FF69E4F6860h
+  7ff69e518bc1  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518bc8  xor edx,edx
+  7ff69e518bca  test rax,rax
+  7ff69e518bcd  jmp short 00007FF69E518BDFh
+  7ff69e518bcf  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518bd6  xor edx,edx
+  7ff69e518bd8  cmp [rbx+9D8h],rdx
+  7ff69e518bdf  setne dl
+  7ff69e518be2  test edx,edx
+  7ff69e518be4  je short 00007FF69E518C13h
+  7ff69e518be6  mov rcx,[rcx+28h]
+  7ff69e518bea  call 00007FF69E4F6860h
+  7ff69e518bef  mov rbx,rax
+  7ff69e518bf2  test rax,rax
+  7ff69e518bf5  jne short 00007FF69E518C08h
+  7ff69e518bf7  mov edx,0C6h
+  7ff69e518bfc  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518c03  call 00007FF69D97BF90h
+  7ff69e518c08  mov rdx,rdi
+  7ff69e518c0b  mov rcx,rbx
+  7ff69e518c0e  call 00007FF69EC11E10h
+  7ff69e518c13  mov rbx,[rsp+30h]
+  7ff69e518c18  mov eax,1
+  7ff69e518c1d  add rsp,20h
+  7ff69e518c21  pop rdi
+  7ff69e518c22  ret
+  7ff69e518c23  mov eax,1
+  7ff69e518c28  add rsp,20h
+  7ff69e518c2c  pop rdi
+  7ff69e518c2d  ret
+  7ff69e518c2e  int3
+  7ff69e518c2f  int3
+  7ff69e518c30  push rdi
+  7ff69e518c32  sub rsp,20h
+  7ff69e518c36  mov rdi,rcx
+  7ff69e518c39  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518c40  test rcx,rcx
+  7ff69e518c43  je near 00007FF69E518CD3h
+  7ff69e518c49  mov [rsp+30h],rbx
+  7ff69e518c4e  mov rbx,[rcx+28h]
+  7ff69e518c52  test rbx,rbx
+  7ff69e518c55  je short 00007FF69E518CC3h
+  7ff69e518c57  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e518c5e  je short 00007FF69E518C86h
+  7ff69e518c60  call 00007FF69E6106E0h
+  7ff69e518c65  test eax,eax
+  7ff69e518c67  je short 00007FF69E518C7Fh
+  7ff69e518c69  mov rcx,rbx
+  7ff69e518c6c  call 00007FF69E483DB0h
+  7ff69e518c71  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518c78  xor edx,edx
+  7ff69e518c7a  test rax,rax
+  7ff69e518c7d  jmp short 00007FF69E518C8Fh
+  7ff69e518c7f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518c86  xor edx,edx
+  7ff69e518c88  cmp [rbx+9F0h],rdx
+  7ff69e518c8f  setne dl
+  7ff69e518c92  test edx,edx
+  7ff69e518c94  je short 00007FF69E518CC3h
+  7ff69e518c96  mov rcx,[rcx+28h]
+  7ff69e518c9a  call 00007FF69E483DB0h
+  7ff69e518c9f  mov rbx,rax
+  7ff69e518ca2  test rax,rax
+  7ff69e518ca5  jne short 00007FF69E518CB8h
+  7ff69e518ca7  mov edx,0C6h
+  7ff69e518cac  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518cb3  call 00007FF69D97BF90h
+  7ff69e518cb8  mov rdx,rdi
+  7ff69e518cbb  mov rcx,rbx
+  7ff69e518cbe  call 00007FF69E4C11C0h
+  7ff69e518cc3  mov rbx,[rsp+30h]
+  7ff69e518cc8  mov eax,1
+  7ff69e518ccd  add rsp,20h
+  7ff69e518cd1  pop rdi
+  7ff69e518cd2  ret
+  7ff69e518cd3  mov eax,1
+  7ff69e518cd8  add rsp,20h
+  7ff69e518cdc  pop rdi
+  7ff69e518cdd  ret
+  7ff69e518cde  int3
+  7ff69e518cdf  int3
+  7ff69e518ce0  push rdi
+  7ff69e518ce2  sub rsp,20h
+  7ff69e518ce6  mov rdi,rcx
+  7ff69e518ce9  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518cf0  test rcx,rcx
+  7ff69e518cf3  je near 00007FF69E518D83h
+  7ff69e518cf9  mov [rsp+30h],rbx
+  7ff69e518cfe  mov rbx,[rcx+28h]
+  7ff69e518d02  test rbx,rbx
+  7ff69e518d05  je short 00007FF69E518D73h
+  7ff69e518d07  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e518d0e  je short 00007FF69E518D36h
+  7ff69e518d10  call 00007FF69E6106E0h
+  7ff69e518d15  test eax,eax
+  7ff69e518d17  je short 00007FF69E518D2Fh
+  7ff69e518d19  mov rcx,rbx
+  7ff69e518d1c  call 00007FF69E483DB0h
+  7ff69e518d21  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518d28  xor edx,edx
+  7ff69e518d2a  test rax,rax
+  7ff69e518d2d  jmp short 00007FF69E518D3Fh
+  7ff69e518d2f  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518d36  xor edx,edx
+  7ff69e518d38  cmp [rbx+9F0h],rdx
+  7ff69e518d3f  setne dl
+  7ff69e518d42  test edx,edx
+  7ff69e518d44  je short 00007FF69E518D73h
+  7ff69e518d46  mov rcx,[rcx+28h]
+  7ff69e518d4a  call 00007FF69E483DB0h
+  7ff69e518d4f  mov rbx,rax
+  7ff69e518d52  test rax,rax
+  7ff69e518d55  jne short 00007FF69E518D68h
+  7ff69e518d57  mov edx,0C6h
+  7ff69e518d5c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518d63  call 00007FF69D97BF90h
+  7ff69e518d68  mov rdx,rdi
+  7ff69e518d6b  mov rcx,rbx
+  7ff69e518d6e  call 00007FF69E4C1100h
+  7ff69e518d73  mov rbx,[rsp+30h]
+  7ff69e518d78  mov eax,1
+  7ff69e518d7d  add rsp,20h
+  7ff69e518d81  pop rdi
+  7ff69e518d82  ret
+  7ff69e518d83  mov eax,1
+  7ff69e518d88  add rsp,20h
+  7ff69e518d8c  pop rdi
+  7ff69e518d8d  ret
+  7ff69e518d8e  int3
+  7ff69e518d8f  int3
+  7ff69e518d90  push rdi
+  7ff69e518d92  sub rsp,20h
+  7ff69e518d96  mov rdi,rcx
+  7ff69e518d99  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518da0  test rcx,rcx
+  7ff69e518da3  je near 00007FF69E518E33h
+  7ff69e518da9  mov [rsp+30h],rbx
+  7ff69e518dae  mov rbx,[rcx+28h]
+  7ff69e518db2  test rbx,rbx
+  7ff69e518db5  je short 00007FF69E518E23h
+  7ff69e518db7  cmp dword [rel 7FF6A07ACD30h],0
+  7ff69e518dbe  je short 00007FF69E518DE6h
+  7ff69e518dc0  call 00007FF69E6106E0h
+  7ff69e518dc5  test eax,eax
+  7ff69e518dc7  je short 00007FF69E518DDFh
+  7ff69e518dc9  mov rcx,rbx
+  7ff69e518dcc  call 00007FF69E4F69B0h
+  7ff69e518dd1  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518dd8  xor edx,edx
+  7ff69e518dda  test rax,rax
+  7ff69e518ddd  jmp short 00007FF69E518DEFh
+  7ff69e518ddf  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518de6  xor edx,edx
+  7ff69e518de8  cmp [rbx+9E0h],rdx
+  7ff69e518def  setne dl
+  7ff69e518df2  test edx,edx
+  7ff69e518df4  je short 00007FF69E518E23h
+  7ff69e518df6  mov rcx,[rcx+28h]
+  7ff69e518dfa  call 00007FF69E4F69B0h
+  7ff69e518dff  mov rbx,rax
+  7ff69e518e02  test rax,rax
+  7ff69e518e05  jne short 00007FF69E518E18h
+  7ff69e518e07  mov edx,0C6h
+  7ff69e518e0c  lea rcx,[rel 7FF69FA77E20h]
+  7ff69e518e13  call 00007FF69D97BF90h
+  7ff69e518e18  mov rdx,rdi
+  7ff69e518e1b  mov rcx,rbx
+  7ff69e518e1e  call 00007FF69EC11E90h
+  7ff69e518e23  mov rbx,[rsp+30h]
+  7ff69e518e28  mov eax,1
+  7ff69e518e2d  add rsp,20h
+  7ff69e518e31  pop rdi
+  7ff69e518e32  ret
+  7ff69e518e33  mov eax,1
+  7ff69e518e38  add rsp,20h
+  7ff69e518e3c  pop rdi
+  7ff69e518e3d  ret
+  7ff69e518e3e  int3
+  7ff69e518e3f  int3
+  7ff69e518e40  mov [rsp+10h],rsi
+  7ff69e518e45  push rdi
+  7ff69e518e46  sub rsp,20h
+  7ff69e518e4a  mov rdx,[rcx+4]
+  7ff69e518e4e  mov rsi,rcx
+  7ff69e518e51  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518e58  mov rcx,[rcx]
+  7ff69e518e5b  call 00007FF69E49C340h
+  7ff69e518e60  mov rdi,rax
+  7ff69e518e63  test rax,rax
+  7ff69e518e66  je short 00007FF69E518E9Dh
+  7ff69e518e68  mov [rsp+30h],rbx
+  7ff69e518e6d  call 00007FF69E51C260h
+  7ff69e518e72  mov rdx,[rdi]
+  7ff69e518e75  mov rcx,rdi
+  7ff69e518e78  mov rbx,rax
+  7ff69e518e7b  call qword [rdx+10h]
+  7ff69e518e7e  mov rcx,rax
+  7ff69e518e81  mov rdx,rbx
+  7ff69e518e84  call 00007FF69E4542F0h
+  7ff69e518e89  mov rbx,[rsp+30h]
+  7ff69e518e8e  test eax,eax
+  7ff69e518e90  je short 00007FF69E518E9Dh
+  7ff69e518e92  mov edx,[rsi+0Ch]
+  7ff69e518e95  mov rcx,rdi
+  7ff69e518e98  call 00007FF69E6B2CD0h
+  7ff69e518e9d  mov rsi,[rsp+38h]
+  7ff69e518ea2  mov eax,1
+  7ff69e518ea7  add rsp,20h
+  7ff69e518eab  pop rdi
+  7ff69e518eac  ret
+  7ff69e518ead  int3
+  7ff69e518eae  int3
+  7ff69e518eaf  int3
+  7ff69e518eb0  mov [rsp+8],rbx
+  7ff69e518eb5  mov [rsp+10h],rsi
+  7ff69e518eba  push rdi
+  7ff69e518ebb  sub rsp,40h
+  7ff69e518ebf  mov rbx,rcx
+  7ff69e518ec2  cmp word [rcx+4],0
+  7ff69e518ec7  jne near 00007FF69E51907Eh
+  7ff69e518ecd  call 00007FF69E4F44A0h
+  7ff69e518ed2  test eax,eax
+  7ff69e518ed4  je near 00007FF69E5190D0h
+  7ff69e518eda  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518ee1  test rcx,rcx
+  7ff69e518ee4  je near 00007FF69E519073h
+  7ff69e518eea  mov rbx,[rcx+60h]
+  7ff69e518eee  xor edi,edi
+  7ff69e518ef0  test rbx,rbx
+  7ff69e518ef3  je near 00007FF69E518FAAh
+  7ff69e518ef9  mov [rsp+20h],rdi
+  7ff69e518efe  mov dword [rsp+28h],0Bh
+  7ff69e518f06  mov dword [rsp+2Ch],0Bh
+  7ff69e518f0e  lea edx,[rdi+16h]
+  7ff69e518f11  xor ecx,ecx
+  7ff69e518f13  lea r8d,[rdi+8]
+  7ff69e518f17  call 00007FF69D8D7870h
+  7ff69e518f1c  mov [rsp+20h],rax
+  7ff69e518f21  mov [rsp+30h],edi
+  7ff69e518f25  movsxd rcx,[rsp+28h]
+  7ff69e518f2a  test ecx,ecx
+  7ff69e518f2c  je short 00007FF69E518F44h
+  7ff69e518f2e  mov r8,rcx
+  7ff69e518f31  add r8,r8
+  7ff69e518f34  lea rdx,[rel 7FF69FAAF878h]
+  7ff69e518f3b  mov rcx,rax
+  7ff69e518f3e  call 00007FF69F5F6746h
+  7ff69e518f43  nop
+  7ff69e518f44  xor r8d,r8d
+  7ff69e518f47  lea rdx,[rsp+20h]
+  7ff69e518f4c  mov rcx,rbx
+  7ff69e518f4f  call 00007FF69EC4DEB0h
+  7ff69e518f54  mov rsi,rax
+  7ff69e518f57  mov [rsp+28h],rdi
+  7ff69e518f5c  mov rcx,[rsp+20h]
+  7ff69e518f61  test rcx,rcx
+  7ff69e518f64  je short 00007FF69E518F70h
+  7ff69e518f66  call 00007FF69D8D7750h
+  7ff69e518f6b  mov [rsp+20h],rdi
+  7ff69e518f70  test rsi,rsi
+  7ff69e518f73  je short 00007FF69E518FA3h
+  7ff69e518f75  call 00007FF69E51C340h
+  7ff69e518f7a  mov rbx,rax
+  7ff69e518f7d  mov rdx,[rsi]
+  7ff69e518f80  mov rcx,rsi
+  7ff69e518f83  call qword [rdx]
+  7ff69e518f85  mov rcx,rax
+  7ff69e518f88  mov rdx,rbx
+  7ff69e518f8b  call 00007FF69E4542F0h
+  7ff69e518f90  mov rcx,rdi
+  7ff69e518f93  test eax,eax
+  7ff69e518f95  cmovne rcx,rsi
+  7ff69e518f99  test rcx,rcx
+  7ff69e518f9c  je short 00007FF69E518FA3h
+  7ff69e518f9e  call 00007FF69EC4A2B0h
+  7ff69e518fa3  mov rcx,[rel 7FF6A07F2040h]
+  7ff69e518faa  test rcx,rcx
+  7ff69e518fad  je near 00007FF69E519073h
+  7ff69e518fb3  mov rbx,[rcx+60h]
+  7ff69e518fb7  test rbx,rbx
+  7ff69e518fba  je near 00007FF69E519073h
+  7ff69e518fc0  mov [rsp+20h],rdi
+  7ff69e518fc5  mov dword [rsp+28h],10h
+  7ff69e518fcd  mov dword [rsp+2Ch],10h
+  7ff69e518fd5  mov edx,20h
+  7ff69e518fda  xor ecx,ecx
+  7ff69e518fdc  lea r8d,[rdx-18h]
+  7ff69e518fe0  call 00007FF69D8D7870h
+  7ff69e518fe5  mov [rsp+20h],rax
+  7ff69e518fea  mov [rsp+30h],edi
+  7ff69e518fee  movsxd rcx,[rsp+28h]
+  7ff69e518ff3  test ecx,ecx

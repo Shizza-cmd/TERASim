@@ -114,6 +114,85 @@ pub fn s_load_topo(opcode: u16, zone: u32, x: f32, y: f32, z: f32, quick: bool) 
     frame(opcode, &payload)
 }
 
+/// Session entity id shared by `S_LOGIN` and `S_SPAWN_ME`.
+pub fn game_id(player_id: u32) -> u64 {
+    0x0000_0001_0000_0000 | u64::from(player_id)
+}
+
+/// `S_SPAWN_ME` for 115.02. See `protocol/defs/S_SPAWN_ME.1.def`.
+pub fn s_spawn_me(opcode: u16, game_id: u64, x: f32, y: f32, z: f32, w: i16) -> Vec<u8> {
+    let mut payload = Vec::with_capacity(24);
+    payload.extend_from_slice(&game_id.to_le_bytes());
+    payload.extend_from_slice(&x.to_le_bytes());
+    payload.extend_from_slice(&y.to_le_bytes());
+    payload.extend_from_slice(&z.to_le_bytes());
+    payload.extend_from_slice(&w.to_le_bytes());
+    payload.push(1); // alive
+    payload.push(1); // isVisible
+    frame(opcode, &payload)
+}
+
+/// Character fields needed to build `S_LOGIN` for 115.02.
+pub struct LoginUser {
+    pub id: u32,
+    pub name: String,
+    pub gender: i32,
+    pub race: i32,
+    pub class_id: i32,
+    pub appearance: [u8; 8],
+    pub second: bool,
+    pub appearance2: u32,
+    pub details: Vec<u8>,
+    pub shape: Vec<u8>,
+}
+
+/// `1XXYY` template id used by the 115.02 client.
+pub fn template_id(race: i32, gender: i32, class_id: i32) -> i32 {
+    let xx = 1 + race * 2 + gender;
+    let yy = 1 + class_id;
+    10000 + xx * 100 + yy
+}
+
+/// Full `S_LOGIN` for protocol 387463. See `protocol/defs/S_LOGIN.1.def`.
+pub fn s_login(opcode: u16, user: &LoginUser) -> Vec<u8> {
+    // Fixed payload covers packet offsets 0x04..0x141 (ends after trailing unk).
+    let mut payload = vec![0u8; 0x13d];
+    write_i32(&mut payload, 0x0e, template_id(user.race, user.gender, user.class_id));
+    write_u64(&mut payload, 0x12, game_id(user.id));
+    write_u32(&mut payload, 0x1a, 1); // serverId
+    write_u32(&mut payload, 0x1e, user.id); // playerId
+    write_i32(&mut payload, 0x22, 0); // actionMode
+    payload[0x26] = 1; // alive
+    write_i32(&mut payload, 0x27, 0); // status
+    write_i32(&mut payload, 0x2b, 60); // walkSpeed
+    write_i32(&mut payload, 0x2f, 110); // runSpeed
+    payload[0x33..0x3b].copy_from_slice(&user.appearance);
+    payload[0x3b] = 1; // visible
+    payload[0x3c] = u8::from(user.second);
+    write_u16(&mut payload, 0x3d, 1); // level
+    write_u32(&mut payload, 0x12d, user.appearance2);
+    write_f32(&mut payload, 0x131, 1.0); // scale
+    // guildLogoId @ 0x135 and unk @ 0x139 stay zero
+
+    let name = utf16_z(&user.name);
+    let name_at = (4 + payload.len()) as u16;
+    payload.extend_from_slice(&name);
+    let details_at = (4 + payload.len()) as u16;
+    payload.extend_from_slice(&user.details);
+    let shape_at = (4 + payload.len()) as u16;
+    payload.extend_from_slice(&user.shape);
+
+    // servants array empty: count=0, offset=0 at payload 0 / packet +4
+    write_u16(&mut payload, 0, 0);
+    write_u16(&mut payload, 2, 0);
+    write_u16(&mut payload, 4, name_at);
+    write_u16(&mut payload, 6, details_at);
+    write_u16(&mut payload, 8, user.details.len() as u16);
+    write_u16(&mut payload, 10, shape_at);
+    write_u16(&mut payload, 12, user.shape.len() as u16);
+    frame(opcode, &payload)
+}
+
 pub fn parse_select_user(packet: &[u8]) -> Option<SelectUser> {
     if packet.len() < 8 {
         return None;
@@ -222,12 +301,20 @@ fn write_u32(buf: &mut [u8], at: usize, value: u32) {
     buf[at..at + 4].copy_from_slice(&value.to_le_bytes());
 }
 
+fn write_u64(buf: &mut [u8], at: usize, value: u64) {
+    buf[at..at + 8].copy_from_slice(&value.to_le_bytes());
+}
+
 fn write_i32(buf: &mut [u8], at: usize, value: i32) {
     buf[at..at + 4].copy_from_slice(&value.to_le_bytes());
 }
 
 fn write_i64(buf: &mut [u8], at: usize, value: i64) {
     buf[at..at + 8].copy_from_slice(&value.to_le_bytes());
+}
+
+fn write_f32(buf: &mut [u8], at: usize, value: f32) {
+    buf[at..at + 4].copy_from_slice(&value.to_le_bytes());
 }
 
 pub fn parse_username(packet: &[u8]) -> Option<String> {
@@ -563,5 +650,56 @@ mod tests {
         assert_eq!(accepted[4], 1);
         assert_eq!(&denied[14..18], &6u32.to_le_bytes());
         assert_eq!(&accepted[14..18], &6u32.to_le_bytes());
+    }
+
+    #[test]
+    fn template_id_follows_1xxyy() {
+        // human male warrior
+        assert_eq!(template_id(0, 0, 0), 10101);
+        // castanic female sorcerer: XX=1+3*2+1=8, YY=1+4=5
+        assert_eq!(template_id(3, 1, 4), 10805);
+    }
+
+    #[test]
+    fn s_login_puts_name_and_ids_at_client_offsets() {
+        let user = LoginUser {
+            id: 7,
+            name: "ete".into(),
+            gender: 0,
+            race: 0,
+            class_id: 0,
+            appearance: [1, 2, 3, 4, 5, 6, 7, 8],
+            second: false,
+            appearance2: 3,
+            details: vec![9, 10],
+            shape: vec![11],
+        };
+        let packet = s_login(37454, &user);
+        assert_eq!(&packet[0x12..0x16], &10101i32.to_le_bytes());
+        assert_eq!(&packet[0x16..0x1e], &game_id(7).to_le_bytes());
+        assert_eq!(&packet[0x22..0x26], &7u32.to_le_bytes());
+        assert_eq!(packet[0x2a], 1);
+        assert_eq!(&packet[0x37..0x3f], &[1, 2, 3, 4, 5, 6, 7, 8]);
+        assert_eq!(&packet[0x41..0x43], &1u16.to_le_bytes());
+        assert_eq!(&packet[0x131..0x135], &3u32.to_le_bytes());
+        assert_eq!(&packet[0x135..0x139], &1.0f32.to_le_bytes());
+        let name_at = u16::from_le_bytes([packet[8], packet[9]]) as usize;
+        assert_eq!(&packet[name_at..name_at + 2], &('e' as u16).to_le_bytes());
+        let details_at = u16::from_le_bytes([packet[0xa], packet[0xb]]) as usize;
+        let details_len = u16::from_le_bytes([packet[0xc], packet[0xd]]) as usize;
+        assert_eq!(&packet[details_at..details_at + details_len], &[9, 10]);
+    }
+
+    #[test]
+    fn s_spawn_me_matches_client_offsets() {
+        let packet = s_spawn_me(64411, game_id(1), 1.5, 2.5, 3.5, 90);
+        assert_eq!(packet.len(), 4 + 24);
+        assert_eq!(&packet[4..12], &game_id(1).to_le_bytes());
+        assert_eq!(&packet[0xc..0x10], &1.5f32.to_le_bytes());
+        assert_eq!(&packet[0x10..0x14], &2.5f32.to_le_bytes());
+        assert_eq!(&packet[0x14..0x18], &3.5f32.to_le_bytes());
+        assert_eq!(&packet[0x18..0x1a], &90i16.to_le_bytes());
+        assert_eq!(packet[0x1a], 1);
+        assert_eq!(packet[0x1b], 1);
     }
 }

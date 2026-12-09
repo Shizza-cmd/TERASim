@@ -12,7 +12,8 @@ use crate::packets::{
     self, contains_version, frame, next_frame, parse_create_user, parse_login, parse_select_user,
     parse_username, s_account_package_list, s_can_create_user, s_check_username, s_check_version,
     s_create_user, s_get_user_list, s_load_client_account_setting, s_load_topo, s_loading_screen,
-    s_login_account_info, s_login_arbiter, s_select_user, ticket_matches, UserListEntry, Take,
+    game_id, s_login, s_login_account_info, s_login_arbiter, s_select_user, s_spawn_me,
+    ticket_matches, LoginUser, UserListEntry, Take,
 };
 use crate::tickets::Tickets;
 
@@ -62,6 +63,7 @@ fn session(
     let mut plain = Vec::new();
     let mut raw = [0u8; 4096];
     let mut account: Option<String> = None;
+    let mut selected: Option<u32> = None;
     let mut naming = false;
     let mut seen = HashSet::new();
     let mut arm_probe = false;
@@ -86,6 +88,7 @@ fn session(
                         characters,
                         &packet,
                         &mut account,
+                        &mut selected,
                         &mut naming,
                         &mut seen,
                         &mut arm_probe,
@@ -130,6 +133,7 @@ fn dispatch(
     characters: &Roster,
     packet: &[u8],
     account: &mut Option<String>,
+    selected: &mut Option<u32>,
     naming: &mut bool,
     seen: &mut HashSet<u16>,
     arm_probe: &mut bool,
@@ -220,12 +224,29 @@ fn dispatch(
     }
 
     if account.is_some() && name == "C_SELECT_USER" {
-        select_character(stream, cipher, opcodes, characters, account.as_deref().unwrap(), packet)?;
+        *selected = select_character(
+            stream,
+            cipher,
+            opcodes,
+            characters,
+            account.as_deref().unwrap(),
+            packet,
+        )?;
         return Ok(());
     }
 
     if account.is_some() && name == "C_LOAD_TOPO_FIN" {
-        println!("load topo fin");
+        let id = selected.unwrap_or(1);
+        if let Some(opcode) = opcodes.code("S_SPAWN_ME") {
+            send(
+                stream,
+                cipher,
+                &s_spawn_me(opcode, game_id(id), 0.0, 0.0, 0.0, 0),
+            )?;
+            println!("load topo fin -> S_SPAWN_ME id={id}");
+        } else {
+            println!("load topo fin (no S_SPAWN_ME opcode)");
+        }
         return Ok(());
     }
 
@@ -334,13 +355,13 @@ fn select_character(
     characters: &Roster,
     account: &str,
     packet: &[u8],
-) -> Result<(), String> {
+) -> Result<Option<u32>, String> {
     let Some(parsed) = parse_select_user(packet) else {
         println!("select user rejected: short packet {}", hex(packet));
         if let Some(opcode) = opcodes.code("S_SELECT_USER") {
             send(stream, cipher, &s_select_user(opcode, false))?;
         }
-        return Ok(());
+        return Ok(None);
     };
     println!(
         "select user id={} unk={} payload={}",
@@ -353,13 +374,26 @@ fn select_character(
         if let Some(opcode) = opcodes.code("S_SELECT_USER") {
             send(stream, cipher, &s_select_user(opcode, false))?;
         }
-        return Ok(());
+        return Ok(None);
     };
     if let Some(opcode) = opcodes.code("S_SELECT_USER") {
         send(stream, cipher, &s_select_user(opcode, true))?;
     }
-    // Full S_LOGIN is not laid out yet. S_LOAD_TOPO alone lets the client leave
-    // the lobby and show the loading screen so smoke can assert progress.
+    if let Some(opcode) = opcodes.code("S_LOGIN") {
+        let login = LoginUser {
+            id: character.id,
+            name: character.name.clone(),
+            gender: character.gender,
+            race: character.race,
+            class_id: character.class_id,
+            appearance: character.appearance,
+            second: character.second,
+            appearance2: character.appearance2,
+            details: character.details.clone(),
+            shape: character.shape.clone(),
+        };
+        send(stream, cipher, &s_login(opcode, &login))?;
+    }
     if let Some(opcode) = opcodes.code("S_LOAD_TOPO") {
         send(
             stream,
@@ -367,13 +401,16 @@ fn select_character(
             &s_load_topo(opcode, 7001, 0.0, 0.0, 0.0, false),
         )?;
         println!(
-            "selected {} id={} -> S_SELECT_USER + S_LOAD_TOPO",
+            "selected {} id={} -> S_SELECT_USER + S_LOGIN + S_LOAD_TOPO",
             character.name, character.id
         );
     } else {
-        println!("selected {} id={} -> S_SELECT_USER only", character.name, character.id);
+        println!(
+            "selected {} id={} -> S_SELECT_USER + S_LOGIN",
+            character.name, character.id
+        );
     }
-    Ok(())
+    Ok(Some(character.id))
 }
 
 fn send_characters(
