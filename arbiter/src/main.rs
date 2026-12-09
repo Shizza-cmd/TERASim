@@ -3,6 +3,7 @@ mod crypt;
 mod opcode;
 mod packets;
 mod session;
+mod starter_skills;
 mod tickets;
 
 use std::io::{Read, Write};

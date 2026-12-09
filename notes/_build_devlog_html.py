@@ -13,6 +13,7 @@ files = [
     "2026-11-20-smoke.md",
     "2026-11-20-select-user.md",
     "2026-12-09-enter-world.md",
+    "2026-12-09-on-the-ground.md",
 ]
 
 parts = []

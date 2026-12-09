@@ -42,3 +42,4 @@ Commit: subject или hash
 | 2026-11-20 | [smoke](2026-11-20-smoke.md) | Live smoke-сценарии |
 | 2026-11-20 | [select-user](2026-11-20-select-user.md) | Выход из SelectScene |
 | 2026-12-09 | [enter-world](2026-12-09-enter-world.md) | Первый вход в GameScene |
+| 2026-12-09 | [on-the-ground](2026-12-09-on-the-ground.md) | Земля, полоски и удар с кнопки |

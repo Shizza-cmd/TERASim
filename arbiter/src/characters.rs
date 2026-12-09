@@ -99,7 +99,9 @@ impl Roster {
     }
 
     pub fn get(&self, account: &str, id: u32) -> Option<Character> {
-        self.list(account).into_iter().find(|character| character.id == id)
+        self.list(account)
+            .into_iter()
+            .find(|character| character.id == id)
     }
 
     pub fn allows(&self, account: &str) -> bool {
@@ -192,7 +194,9 @@ fn valid_name(name: &str) -> bool {
 
 fn taken_in(map: &HashMap<String, Vec<Character>>, name: &str) -> bool {
     let folded = name.to_lowercase();
-    map.values().flatten().any(|character| character.name.to_lowercase() == folded)
+    map.values()
+        .flatten()
+        .any(|character| character.name.to_lowercase() == folded)
 }
 
 impl Roster {
@@ -280,14 +284,19 @@ fn character_from(value: &serde_json::Value) -> Option<Character> {
 }
 
 fn bytes_at(value: &serde_json::Value, key: &str) -> Option<Vec<u8>> {
-    value.get(key)?.as_array()?.iter().map(|item| {
-        let byte = item.as_u64()?;
-        if byte > 255 {
-            None
-        } else {
-            Some(byte as u8)
-        }
-    }).collect()
+    value
+        .get(key)?
+        .as_array()?
+        .iter()
+        .map(|item| {
+            let byte = item.as_u64()?;
+            if byte > 255 {
+                None
+            } else {
+                Some(byte as u8)
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -344,7 +353,10 @@ mod tests {
 
     #[test]
     fn create_stores_and_reloads() {
-        let path = std::env::temp_dir().join(format!("terasim-characters-reload-{}.json", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "terasim-characters-reload-{}.json",
+            std::process::id()
+        ));
         let _ = fs::remove_file(&path);
         let roster = Roster::open(path.clone());
         let created = roster.create("dev", draft("Aria")).unwrap();
@@ -370,6 +382,9 @@ mod tests {
             roster.create("dev", draft(name)).unwrap();
         }
         assert!(!roster.allows("dev"));
-        assert_eq!(roster.create("dev", draft("Overflow")), Err(CreateError::Full));
+        assert_eq!(
+            roster.create("dev", draft("Overflow")),
+            Err(CreateError::Full)
+        );
     }
 }

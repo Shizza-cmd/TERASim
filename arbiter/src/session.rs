@@ -3,22 +3,39 @@ use std::io::{ErrorKind, Read, Write};
 use std::net::TcpStream;
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use crate::characters::{name_reply, NameStatus, NewCharacter, Roster};
 use crate::crypt::Cipher;
 use crate::opcode::Opcodes;
-use crate::characters::{name_reply, NameStatus, NewCharacter, Roster};
 use crate::packets::{
-    self, contains_version, frame, next_frame, parse_create_user, parse_login, parse_select_user,
-    parse_username, s_account_package_list, s_can_create_user, s_check_username, s_check_version,
-    s_create_user, s_get_user_list, s_load_client_account_setting, s_load_topo, s_loading_screen,
-    game_id, s_login, s_login_account_info, s_login_arbiter, s_select_user, s_spawn_me,
-    ticket_matches, LoginUser, UserListEntry, Take,
+    self, contains_version, frame, game_id, next_frame, parse_create_user, parse_login,
+    parse_select_user, parse_username, s_account_package_list, s_action_end, s_action_stage,
+    s_can_create_user, s_check_username, s_check_version, s_create_user, s_get_user_list,
+    s_load_client_account_setting, s_load_topo, s_loading_screen, s_login, s_login_account_info,
+    s_login_arbiter, s_player_stat_update, s_select_user, s_skill_list, s_spawn_me, template_id,
+    ticket_matches, LoginUser, StartSkill, Take, UserListEntry,
 };
+use crate::starter_skills::starter_skills;
 use crate::tickets::Tickets;
 
 const KEY_LEN: usize = 128;
 const MAX_PACKET: usize = 0xffff;
+
+/// Arcadia. Both enter-world packets must use this point: `S_LOAD_TOPO` places
+/// the camera, `S_SPAWN_ME` places the body. The point is a `SER_POS` recall
+/// from the 115.02 datacenter, so it sits on the mesh instead of under it.
+const START_ZONE: u32 = 7001;
+const START_X: f32 = 88029.7109;
+const START_Y: f32 = -5677.0063;
+const START_Z: f32 = 1072.8384;
+/// How long a swing stays on screen before `S_ACTION_END` releases it.
+const SWING: Duration = Duration::from_millis(700);
+
+struct Swing {
+    until: Instant,
+    end: Vec<u8>,
+}
 
 pub fn handle(
     mut stream: TcpStream,
@@ -42,10 +59,10 @@ fn session(
     tickets: &Tickets,
     characters: &Roster,
 ) -> Result<(), String> {
+    stream.set_nodelay(true).map_err(|err| err.to_string())?;
     stream
-        .set_nodelay(true)
+        .write_all(&[1, 0, 0, 0])
         .map_err(|err| err.to_string())?;
-    stream.write_all(&[1, 0, 0, 0]).map_err(|err| err.to_string())?;
     println!("sent init 1,0,0,0");
 
     let client1 = read_key(stream, "client key 1")?;
@@ -68,6 +85,7 @@ fn session(
     let mut seen = HashSet::new();
     let mut arm_probe = false;
     let mut hold_list = false;
+    let mut swing: Option<Swing> = None;
 
     loop {
         loop {
@@ -93,8 +111,14 @@ fn session(
                         &mut seen,
                         &mut arm_probe,
                         &mut hold_list,
+                        &mut swing,
                     )?;
                 }
+            }
+        }
+        if let Some(pending) = swing.as_ref() {
+            if Instant::now() >= pending.until {
+                release_swing(stream, &mut cipher, &mut swing)?;
             }
         }
         if arm_probe {
@@ -115,7 +139,25 @@ fn session(
             continue;
         }
 
-        let n = stream.read(&mut raw).map_err(|err| err.to_string())?;
+        let timeout = swing.as_ref().map(|pending| {
+            pending
+                .until
+                .saturating_duration_since(Instant::now())
+                .max(Duration::from_millis(1))
+        });
+        stream
+            .set_read_timeout(timeout)
+            .map_err(|err| err.to_string())?;
+        let n = match stream.read(&mut raw) {
+            Ok(n) => n,
+            Err(err)
+                if err.kind() == ErrorKind::TimedOut || err.kind() == ErrorKind::WouldBlock =>
+            {
+                release_swing(stream, &mut cipher, &mut swing)?;
+                continue;
+            }
+            Err(err) => return Err(err.to_string()),
+        };
         if n == 0 {
             return Err("client closed the socket".into());
         }
@@ -138,6 +180,7 @@ fn dispatch(
     seen: &mut HashSet<u16>,
     arm_probe: &mut bool,
     hold_list: &mut bool,
+    swing: &mut Option<Swing>,
 ) -> Result<(), String> {
     let opcode = u16::from_le_bytes([packet[2], packet[3]]);
     let name = opcodes.name(opcode);
@@ -148,22 +191,39 @@ fn dispatch(
         if contains_version(packet) {
             println!("C_CHECK_VERSION protocol {}", packets::PROTOCOL_VERSION);
         } else {
-            println!("C_CHECK_VERSION layout does not contain {}", packets::PROTOCOL_VERSION);
+            println!(
+                "C_CHECK_VERSION layout does not contain {}",
+                packets::PROTOCOL_VERSION
+            );
             println!("payload {}", hex(&packet[4..]));
         }
-        send(stream, cipher, &s_check_version(require(opcodes, "S_CHECK_VERSION")?))?;
+        send(
+            stream,
+            cipher,
+            &s_check_version(require(opcodes, "S_CHECK_VERSION")?),
+        )?;
         return Ok(());
     }
 
     if name == "C_LOGIN_ARBITER" {
         let parsed = parse_login(packet);
         let language = parsed.as_ref().map(|item| item.language).unwrap_or(6);
-        let presented = parsed.as_ref().map(|item| item.ticket.as_slice()).unwrap_or(b"");
+        let presented = parsed
+            .as_ref()
+            .map(|item| item.ticket.as_slice())
+            .unwrap_or(b"");
         match tickets.find(|ticket| ticket_matches(presented, ticket)) {
             Some(name) => {
                 println!("ticket accepted for {name}");
                 *account = Some(name);
-                send_login(stream, cipher, opcodes, characters, account.as_deref().unwrap(), language)?;
+                send_login(
+                    stream,
+                    cipher,
+                    opcodes,
+                    characters,
+                    account.as_deref().unwrap(),
+                    language,
+                )?;
             }
             None => {
                 println!(
@@ -189,7 +249,13 @@ fn dispatch(
             println!("held character list");
             return Ok(());
         }
-        send_characters(stream, cipher, opcodes, characters, account.as_deref().unwrap())?;
+        send_characters(
+            stream,
+            cipher,
+            opcodes,
+            characters,
+            account.as_deref().unwrap(),
+        )?;
         return Ok(());
     }
 
@@ -219,7 +285,14 @@ fn dispatch(
     }
 
     if account.is_some() && name == "C_CREATE_USER" {
-        create_character(stream, cipher, opcodes, characters, account.as_deref().unwrap(), packet)?;
+        create_character(
+            stream,
+            cipher,
+            opcodes,
+            characters,
+            account.as_deref().unwrap(),
+            packet,
+        )?;
         return Ok(());
     }
 
@@ -241,11 +314,50 @@ fn dispatch(
             send(
                 stream,
                 cipher,
-                &s_spawn_me(opcode, game_id(id), 0.0, 0.0, 0.0, 0),
+                &s_spawn_me(opcode, game_id(id), START_X, START_Y, START_Z, 0),
             )?;
             println!("load topo fin -> S_SPAWN_ME id={id}");
         } else {
             println!("load topo fin (no S_SPAWN_ME opcode)");
+        }
+        if let Some(opcode) = opcodes.code("S_PLAYER_STAT_UPDATE") {
+            send(stream, cipher, &s_player_stat_update(opcode))?;
+            println!("load topo fin -> S_PLAYER_STAT_UPDATE");
+        }
+        if let Some(opcode) = opcodes.code("S_SKILL_LIST") {
+            if let Some(name) = account.as_deref() {
+                if let Some(character) = characters.get(name, id) {
+                    let template =
+                        template_id(character.race, character.gender, character.class_id);
+                    let skills = starter_skills(template);
+                    if !skills.is_empty() {
+                        send(stream, cipher, &s_skill_list(opcode, skills))?;
+                        println!(
+                            "load topo fin -> S_SKILL_LIST template={template} n={}",
+                            skills.len()
+                        );
+                    }
+                }
+            }
+        }
+        return Ok(());
+    }
+
+    if name == "C_START_SKILL" || name == "C_START_INSTANCE_SKILL" {
+        let parsed = if name == "C_START_SKILL" {
+            packets::parse_start_skill(packet)
+        } else {
+            packets::parse_instance_skill(packet)
+        };
+        if let Some(mut skill) = parsed {
+            let player_id = selected.unwrap_or(1);
+            if let Some(name) = account.as_deref() {
+                if let Some(character) = characters.get(name, player_id) {
+                    skill.template_id =
+                        template_id(character.race, character.gender, character.class_id);
+                }
+            }
+            start_skill(stream, cipher, opcodes, player_id, &skill, swing)?;
         }
         return Ok(());
     }
@@ -398,7 +510,7 @@ fn select_character(
         send(
             stream,
             cipher,
-            &s_load_topo(opcode, 7001, 0.0, 0.0, 0.0, false),
+            &s_load_topo(opcode, START_ZONE, START_X, START_Y, START_Z, false),
         )?;
         println!(
             "selected {} id={} -> S_SELECT_USER + S_LOGIN + S_LOAD_TOPO",
@@ -500,6 +612,48 @@ fn send_login(
     Ok(())
 }
 
+fn start_skill(
+    stream: &mut TcpStream,
+    cipher: &mut Cipher,
+    opcodes: &Opcodes,
+    player_id: u32,
+    skill: &StartSkill,
+    swing: &mut Option<Swing>,
+) -> Result<(), String> {
+    let Some(stage_opcode) = opcodes.code("S_ACTION_STAGE") else {
+        println!("start skill (no S_ACTION_STAGE opcode)");
+        return Ok(());
+    };
+    let Some(end_opcode) = opcodes.code("S_ACTION_END") else {
+        println!("start skill (no S_ACTION_END opcode)");
+        return Ok(());
+    };
+    release_swing(stream, cipher, swing)?;
+    let id = game_id(player_id);
+    send(stream, cipher, &s_action_stage(stage_opcode, id, skill))?;
+    println!(
+        "start skill {} template={} action={} -> S_ACTION_STAGE",
+        skill.skill, skill.template_id, skill.id
+    );
+    *swing = Some(Swing {
+        until: Instant::now() + SWING,
+        end: s_action_end(end_opcode, id, skill),
+    });
+    Ok(())
+}
+
+fn release_swing(
+    stream: &mut TcpStream,
+    cipher: &mut Cipher,
+    swing: &mut Option<Swing>,
+) -> Result<(), String> {
+    if let Some(pending) = swing.take() {
+        send(stream, cipher, &pending.end)?;
+        println!("skill -> S_ACTION_END");
+    }
+    Ok(())
+}
+
 fn send(stream: &mut TcpStream, cipher: &mut Cipher, packet: &[u8]) -> Result<(), String> {
     let mut owned = packet.to_vec();
     cipher.encrypt(&mut owned);
@@ -522,13 +676,17 @@ fn read_key(stream: &mut TcpStream, label: &str) -> Result<Vec<u8>, String> {
         match stream.read(&mut buf[got..]) {
             Ok(0) => break,
             Ok(n) => got += n,
-            Err(err) if err.kind() == ErrorKind::TimedOut || err.kind() == ErrorKind::WouldBlock => {
+            Err(err)
+                if err.kind() == ErrorKind::TimedOut || err.kind() == ErrorKind::WouldBlock =>
+            {
                 break;
             }
             Err(err) => return Err(err.to_string()),
         }
     }
-    stream.set_read_timeout(None).map_err(|err| err.to_string())?;
+    stream
+        .set_read_timeout(None)
+        .map_err(|err| err.to_string())?;
     if got != KEY_LEN {
         return Err(format!("{label} was {got} bytes: {}", hex(&buf[..got])));
     }
@@ -575,7 +733,15 @@ fn probe_replies(
         };
         if command.is_empty() {
             for packet in wait_frames(stream, cipher, plain, Duration::from_millis(40))? {
-                handle_probe_packet(stream, cipher, opcodes, characters, account, &packet, &mut baseline)?;
+                handle_probe_packet(
+                    stream,
+                    cipher,
+                    opcodes,
+                    characters,
+                    account,
+                    &packet,
+                    &mut baseline,
+                )?;
             }
             thread::sleep(Duration::from_millis(20));
             continue;
@@ -620,7 +786,15 @@ fn probe_replies(
         stream.write_all(&packed).map_err(|err| err.to_string())?;
         let frames = wait_frames(stream, cipher, plain, Duration::from_millis(200))?;
         for packet in frames {
-            handle_probe_packet(stream, cipher, opcodes, characters, account, &packet, &mut baseline)?;
+            handle_probe_packet(
+                stream,
+                cipher,
+                opcodes,
+                characters,
+                account,
+                &packet,
+                &mut baseline,
+            )?;
         }
         note(&format!("PROBE sent {start} {end} count {sent}"));
     }
@@ -715,4 +889,3 @@ fn wait_frames(
 fn is_timeout(err: &std::io::Error) -> bool {
     err.kind() == ErrorKind::TimedOut || err.kind() == ErrorKind::WouldBlock
 }
-

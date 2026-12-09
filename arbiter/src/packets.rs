@@ -132,6 +132,158 @@ pub fn s_spawn_me(opcode: u16, game_id: u64, x: f32, y: f32, z: f32, w: i16) -> 
     frame(opcode, &payload)
 }
 
+/// `S_PLAYER_STAT_UPDATE` for 115.02. Layout matches `S_PLAYER_STAT_UPDATE.17`.
+/// HP percent is `hp / maxHp`. The RE bar is `stamina / (staminaMax + staminaBonus)`.
+/// A zero max paints NaN and rejects LMB/RMB.
+pub fn s_player_stat_update(opcode: u16) -> Vec<u8> {
+    let mut payload = vec![0u8; 0x16b];
+    write_i64(&mut payload, 0x00, 1000); // hp
+    write_i32(&mut payload, 0x08, 1000); // mp
+    write_i64(&mut payload, 0x14, 1000); // maxHp
+    write_i32(&mut payload, 0x1c, 1000); // maxMp
+    write_u16(&mut payload, 0x3c, 100); // attackSpeed
+    write_u16(&mut payload, 0x3e, 110); // runSpeed
+    write_u16(&mut payload, 0x40, 60); // walkSpeed
+    write_u16(&mut payload, 0x100, 1); // level
+    payload[0x106] = 1; // alive
+    write_i32(&mut payload, 0x10f, 1000); // condition
+    write_i32(&mut payload, 0x113, 1000); // conditionMax
+    write_i32(&mut payload, 0x117, 1000); // stamina, the RE bar
+    write_i32(&mut payload, 0x11b, 1000); // staminaMax
+    write_i32(&mut payload, 0x13f, 1); // trueLevel
+    frame(opcode, &payload)
+}
+
+/// `S_SKILL_LIST` for 115.02. Handler `0xeb81d0` walks the list at packet `+6`.
+/// Each element is 13 bytes: own offset, next offset, `uint64` id, `bool` active.
+pub fn s_skill_list(opcode: u16, skills: &[u64]) -> Vec<u8> {
+    let mut payload = vec![0u8; 4];
+    if skills.is_empty() {
+        return frame(opcode, &payload);
+    }
+    let mut starts = Vec::with_capacity(skills.len());
+    for id in skills {
+        let start = (4 + payload.len()) as u16;
+        starts.push(start);
+        payload.extend_from_slice(&0u16.to_le_bytes());
+        payload.extend_from_slice(&0u16.to_le_bytes());
+        payload.extend_from_slice(&id.to_le_bytes());
+        payload.push(1);
+    }
+    for (index, start) in starts.iter().enumerate() {
+        let next = starts.get(index + 1).copied().unwrap_or(0);
+        let at = (*start as usize) - 4;
+        write_u16(&mut payload, at, *start);
+        write_u16(&mut payload, at + 2, next);
+    }
+    write_u16(&mut payload, 0, skills.len() as u16);
+    write_u16(&mut payload, 2, starts[0]);
+    frame(opcode, &payload)
+}
+
+/// `C_START_SKILL` as the 115.02 client writes it. 58 bytes: an action id,
+/// a checksum, the skill key, facing, two positions, three flags, the target,
+/// and one trailing flag. `template_id` is filled by the session from the
+/// character, because the packet does not carry it.
+pub struct StartSkill {
+    pub id: u32,
+    pub template_id: i32,
+    pub skill: u64,
+    pub w: i16,
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub dest_x: f32,
+    pub dest_y: f32,
+    pub dest_z: f32,
+    pub moving: bool,
+    pub target: u64,
+}
+
+pub fn parse_start_skill(packet: &[u8]) -> Option<StartSkill> {
+    if packet.len() < 0x3a {
+        return None;
+    }
+    Some(StartSkill {
+        id: u32::from_le_bytes(packet[4..8].try_into().ok()?),
+        template_id: 0,
+        skill: u64::from_le_bytes(packet[0x0c..0x14].try_into().ok()?),
+        w: i16::from_le_bytes(packet[0x14..0x16].try_into().ok()?),
+        x: f32::from_le_bytes(packet[0x16..0x1a].try_into().ok()?),
+        y: f32::from_le_bytes(packet[0x1a..0x1e].try_into().ok()?),
+        z: f32::from_le_bytes(packet[0x1e..0x22].try_into().ok()?),
+        dest_x: f32::from_le_bytes(packet[0x22..0x26].try_into().ok()?),
+        dest_y: f32::from_le_bytes(packet[0x26..0x2a].try_into().ok()?),
+        dest_z: f32::from_le_bytes(packet[0x2a..0x2e].try_into().ok()?),
+        moving: packet[0x2f] != 0,
+        target: u64::from_le_bytes(packet[0x31..0x39].try_into().ok()?),
+    })
+}
+
+/// `C_START_INSTANCE_SKILL` for 115.02. Same id and checksum prefix, then two
+/// array headers, the skill key, the shot position and facing.
+pub fn parse_instance_skill(packet: &[u8]) -> Option<StartSkill> {
+    if packet.len() < 0x38 {
+        return None;
+    }
+    Some(StartSkill {
+        id: u32::from_le_bytes(packet[4..8].try_into().ok()?),
+        template_id: 0,
+        skill: u64::from_le_bytes(packet[0x14..0x1c].try_into().ok()?),
+        x: f32::from_le_bytes(packet[0x1c..0x20].try_into().ok()?),
+        y: f32::from_le_bytes(packet[0x20..0x24].try_into().ok()?),
+        z: f32::from_le_bytes(packet[0x24..0x28].try_into().ok()?),
+        w: i16::from_le_bytes(packet[0x28..0x2a].try_into().ok()?),
+        dest_x: f32::from_le_bytes(packet[0x2b..0x2f].try_into().ok()?),
+        dest_y: f32::from_le_bytes(packet[0x2f..0x33].try_into().ok()?),
+        dest_z: f32::from_le_bytes(packet[0x33..0x37].try_into().ok()?),
+        moving: false,
+        target: 0,
+    })
+}
+
+/// `S_ACTION_STAGE` for 115.02. The handler reads the body at `+8` (game id),
+/// `+0x10` (xyz), `+0x1C` (facing), `+0x1E` (template), `+0x22` (skill key),
+/// `+0x2A` (stage), `+0x2E` (speed), `+0x32` (projectile speed), `+0x36` (id),
+/// `+0x3E` (moving), `+0x3F` (destination) and `+0x4B` (target).
+/// The list header at `+4` stays empty.
+pub fn s_action_stage(opcode: u16, game_id: u64, skill: &StartSkill) -> Vec<u8> {
+    let mut payload = vec![0u8; 0x4f];
+    write_u64(&mut payload, 0x04, game_id);
+    write_f32(&mut payload, 0x0c, skill.x);
+    write_f32(&mut payload, 0x10, skill.y);
+    write_f32(&mut payload, 0x14, skill.z);
+    write_u16(&mut payload, 0x18, skill.w as u16);
+    write_i32(&mut payload, 0x1a, skill.template_id);
+    write_u64(&mut payload, 0x1e, skill.skill);
+    write_f32(&mut payload, 0x2a, 1.0);
+    write_f32(&mut payload, 0x2e, 1.0);
+    write_u32(&mut payload, 0x32, skill.id);
+    write_f32(&mut payload, 0x36, 1.0);
+    payload[0x3a] = u8::from(skill.moving);
+    write_f32(&mut payload, 0x3b, skill.dest_x);
+    write_f32(&mut payload, 0x3f, skill.dest_y);
+    write_f32(&mut payload, 0x43, skill.dest_z);
+    write_u64(&mut payload, 0x47, skill.target);
+    frame(opcode, &payload)
+}
+
+/// `S_ACTION_END` for 115.02. Game id at `+4`, position at `+0x0C`,
+/// facing at `+0x18`, template at `+0x1A`, skill key at `+0x1E`,
+/// type at `+0x26` (0 finishes the swing), action id at `+0x2A`.
+pub fn s_action_end(opcode: u16, game_id: u64, skill: &StartSkill) -> Vec<u8> {
+    let mut payload = vec![0u8; 0x2a];
+    write_u64(&mut payload, 0x00, game_id);
+    write_f32(&mut payload, 0x08, skill.x);
+    write_f32(&mut payload, 0x0c, skill.y);
+    write_f32(&mut payload, 0x10, skill.z);
+    write_u16(&mut payload, 0x14, skill.w as u16);
+    write_i32(&mut payload, 0x16, skill.template_id);
+    write_u64(&mut payload, 0x1a, skill.skill);
+    write_u32(&mut payload, 0x26, skill.id);
+    frame(opcode, &payload)
+}
+
 /// Character fields needed to build `S_LOGIN` for 115.02.
 pub struct LoginUser {
     pub id: u32,
@@ -157,7 +309,11 @@ pub fn template_id(race: i32, gender: i32, class_id: i32) -> i32 {
 pub fn s_login(opcode: u16, user: &LoginUser) -> Vec<u8> {
     // Fixed payload covers packet offsets 0x04..0x141 (ends after trailing unk).
     let mut payload = vec![0u8; 0x13d];
-    write_i32(&mut payload, 0x0e, template_id(user.race, user.gender, user.class_id));
+    write_i32(
+        &mut payload,
+        0x0e,
+        template_id(user.race, user.gender, user.class_id),
+    );
     write_u64(&mut payload, 0x12, game_id(user.id));
     write_u32(&mut payload, 0x1a, 1); // serverId
     write_u32(&mut payload, 0x1e, user.id); // playerId
@@ -172,7 +328,7 @@ pub fn s_login(opcode: u16, user: &LoginUser) -> Vec<u8> {
     write_u16(&mut payload, 0x3d, 1); // level
     write_u32(&mut payload, 0x12d, user.appearance2);
     write_f32(&mut payload, 0x131, 1.0); // scale
-    // guildLogoId @ 0x135 and unk @ 0x139 stay zero
+                                         // guildLogoId @ 0x135 and unk @ 0x139 stay zero
 
     let name = utf16_z(&user.name);
     let name_at = (4 + payload.len()) as u16;
@@ -567,7 +723,10 @@ mod tests {
 
     #[test]
     fn user_list_links_characters_and_echoes_appearance() {
-        let packet = s_get_user_list(39197, &[sample_entry("Мира", 1, 1), sample_entry("Арн", 2, 2)]);
+        let packet = s_get_user_list(
+            39197,
+            &[sample_entry("Мира", 1, 1), sample_entry("Арн", 2, 2)],
+        );
         let count = u16::from_le_bytes([packet[4], packet[5]]);
         let offset = u16::from_le_bytes([packet[6], packet[7]]) as usize;
         assert_eq!(count, 2);
@@ -586,7 +745,10 @@ mod tests {
         let second_next = u16::from_le_bytes([packet[next + 2], packet[next + 3]]);
         assert_eq!(second_here, next);
         assert_eq!(second_next, 0);
-        assert_eq!(&packet[next + 20 + 427..next + 20 + 431], &2i32.to_le_bytes());
+        assert_eq!(
+            &packet[next + 20 + 427..next + 20 + 431],
+            &2i32.to_le_bytes()
+        );
     }
 
     #[test]
@@ -701,5 +863,107 @@ mod tests {
         assert_eq!(&packet[0x18..0x1a], &90i16.to_le_bytes());
         assert_eq!(packet[0x1a], 1);
         assert_eq!(packet[0x1b], 1);
+    }
+
+    #[test]
+    fn s_player_stat_update_fills_hp_mp_and_re() {
+        let packet = s_player_stat_update(59898);
+        assert_eq!(packet.len(), 4 + 0x16b);
+        assert_eq!(i64::from_le_bytes(packet[4..12].try_into().unwrap()), 1000);
+        assert_eq!(
+            i64::from_le_bytes(packet[0x18..0x20].try_into().unwrap()),
+            1000
+        );
+        assert_eq!(
+            i32::from_le_bytes(packet[0x0c..0x10].try_into().unwrap()),
+            1000
+        );
+        assert_eq!(
+            i32::from_le_bytes(packet[0x20..0x24].try_into().unwrap()),
+            1000
+        );
+        assert_eq!(
+            i32::from_le_bytes(packet[0x11b..0x11f].try_into().unwrap()),
+            1000
+        );
+        assert_eq!(
+            i32::from_le_bytes(packet[0x11f..0x123].try_into().unwrap()),
+            1000
+        );
+        assert_eq!(packet[0x10a], 1);
+    }
+
+    #[test]
+    fn s_skill_list_links_ids_the_handler_walks() {
+        let packet = s_skill_list(36388, &[10100, 60100]);
+        assert_eq!(
+            u16::from_le_bytes(packet[0..2].try_into().unwrap()) as usize,
+            packet.len()
+        );
+        assert_eq!(u16::from_le_bytes(packet[4..6].try_into().unwrap()), 2);
+        let first = u16::from_le_bytes(packet[6..8].try_into().unwrap()) as usize;
+        assert!(packet.len() >= first + 0x0d);
+        assert_eq!(
+            u16::from_le_bytes(packet[first..first + 2].try_into().unwrap()) as usize,
+            first
+        );
+        let next = u16::from_le_bytes(packet[first + 2..first + 4].try_into().unwrap()) as usize;
+        assert_eq!(
+            u64::from_le_bytes(packet[first + 4..first + 12].try_into().unwrap()),
+            10100
+        );
+        assert_eq!(packet[first + 12], 1);
+        assert_eq!(
+            u16::from_le_bytes(packet[next..next + 2].try_into().unwrap()) as usize,
+            next
+        );
+        assert_eq!(
+            u16::from_le_bytes(packet[next + 2..next + 4].try_into().unwrap()),
+            0
+        );
+        assert_eq!(
+            u64::from_le_bytes(packet[next + 4..next + 12].try_into().unwrap()),
+            60100
+        );
+        assert_eq!(packet[next + 12], 1);
+    }
+
+    #[test]
+    fn action_stage_echoes_the_skill_the_client_started() {
+        let mut request = vec![0u8; 0x3a];
+        request[4..8].copy_from_slice(&7u32.to_le_bytes());
+        request[8..12].copy_from_slice(&11013i32.to_le_bytes());
+        request[0x0c..0x14].copy_from_slice(&10100u64.to_le_bytes());
+        request[0x14..0x16].copy_from_slice(&90i16.to_le_bytes());
+        request[0x16..0x1a].copy_from_slice(&1.0f32.to_le_bytes());
+        request[0x1a..0x1e].copy_from_slice(&2.0f32.to_le_bytes());
+        request[0x1e..0x22].copy_from_slice(&3.0f32.to_le_bytes());
+        request[0x22..0x26].copy_from_slice(&4.0f32.to_le_bytes());
+        request[0x2f] = 1;
+        request[0x31..0x39].copy_from_slice(&99u64.to_le_bytes());
+        let mut skill = parse_start_skill(&request).unwrap();
+        skill.template_id = 11013;
+        let stage = s_action_stage(39877, game_id(4), &skill);
+        let end = s_action_end(50613, game_id(4), &skill);
+        assert_eq!(&stage[8..16], &game_id(4).to_le_bytes());
+        assert_eq!(&stage[0x10..0x14], &1.0f32.to_le_bytes());
+        assert_eq!(&stage[0x1c..0x1e], &90i16.to_le_bytes());
+        assert_eq!(&stage[0x1e..0x22], &11013i32.to_le_bytes());
+        assert_eq!(&stage[0x22..0x2a], &10100u64.to_le_bytes());
+        assert_eq!(&stage[0x2a..0x2e], &0i32.to_le_bytes());
+        assert_eq!(&stage[0x36..0x3a], &7u32.to_le_bytes());
+        assert_eq!(stage[0x3e], 1);
+        assert_eq!(&stage[0x4b..0x53], &99u64.to_le_bytes());
+        assert_eq!(&end[4..12], &game_id(4).to_le_bytes());
+        assert_eq!(&end[0x1e..0x26], &10100u64.to_le_bytes());
+        assert_eq!(&end[0x26..0x2a], &0i32.to_le_bytes());
+        assert_eq!(&end[0x2a..0x2e], &7u32.to_le_bytes());
+
+        let mut shot = vec![0u8; 72];
+        shot[0x14..0x1c].copy_from_slice(&60100u64.to_le_bytes());
+        shot[0x1c..0x20].copy_from_slice(&8.0f32.to_le_bytes());
+        let instance = parse_instance_skill(&shot).unwrap();
+        assert_eq!(instance.skill, 60100);
+        assert_eq!(instance.x, 8.0);
     }
 }

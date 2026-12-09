@@ -20,7 +20,9 @@ impl Opcodes {
             let mut parts = line.split_whitespace();
             let Some(name) = parts.next() else { continue };
             let Some(code) = parts.next() else { continue };
-            let Ok(code) = code.parse::<u16>() else { continue };
+            let Ok(code) = code.parse::<u16>() else {
+                continue;
+            };
             by_name.insert(name.to_string(), code);
             by_code.insert(code, name.to_string());
         }
